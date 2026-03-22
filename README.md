@@ -17,7 +17,6 @@ An abstrasct interface is used to define the function and that interface is defi
 
 Objectes created
 - Integration_Data
-- Integration_Function
 
 Public functions
 - Integrate ( Func )
@@ -43,7 +42,10 @@ Public data
 - Simpson2   - ikind: flag for 3/8 Simpson's integration
 - PW_Gauss   - ikind: flag for piece-wise gauss integration
 - Gauss      - ikind: flag for gauss integration
-- CMethods   - Char(len=32), dime(1:8): string naming each integration method
+- CMethods   - Char(len=32),dimen(1:8): string naming each integration method
+
+Public Procedure Pointers
+- Integration_Function
 
 # Use
 
@@ -61,17 +63,17 @@ Type ( Integration_Data )                   :: ID
 !
 Procedure ( Integration_Function ), Pointer :: F => null()
 !
-A = 0.0_rkind
-B = 1.0_rkind
-N = 100002_ikind
-F1 => Pi_Func
+A =  0.0_rkind
+B =  1.0_rkind
+N =  100002_ikind
+F => Pi_Func
 !
 ! Create the X and Y data tables necessary to integrate Pi_Func(x) => 4/(1+x^2) from A to B = 4.0_rkind*atan(1.0_rkind) or pi
 !
 Call ID%set_Method ( ID%Trap )
 Call ID%set_ABN ( A, B, N )
 ans = ID%Integrate ( X, Y )            ! ans = pi +/- tolerance
-ans = ID%Integrate ( F1 )              ! ans = pi +/- tolerance
+ans = ID%Integrate ( F )               ! ans = pi +/- tolerance
 ```
 
 Function module:
@@ -98,7 +100,7 @@ Module integration_function_mod
 End Module integration_function_mod
 ```
 
-Function submodule:
+Function submodule (NOTE: while the Fortran standard says this submodule name is unimportant to other modules, in FPM, if this submodule has the same name as ANY other submodule, then FPM fails in version 10.1):
 ```fortran
 Submodule ( integration_function_mod ) integration_function_smod
 !
