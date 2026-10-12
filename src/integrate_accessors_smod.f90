@@ -6,7 +6,30 @@ Submodule ( integration_data_mod ) integrate_accessors_smod
 !
 Contains
 !
-  Module Procedure set_ABN
+!****************************************************************************************************
+!
+  Module Procedure set_Method
+!
+! Reset all flags
+!
+     ID%Method_Set = .false.
+     ID%ABN_Set    = .false.
+     ID%Error      = .false.
+!
+     If ( Method .ge. ID%Method_First  .and.  Method .le. ID%Method_Last ) Then
+        ID%Method = Method
+     Else
+        Write (*,'(3(a,i4))') 'Input Method (', Method, ') must be between ',ID%Method_First, ' and ', ID%Method_Last
+        ID%Error = .true.
+     End If
+!
+     ID%Method_Set = .true.
+!
+  End Procedure set_Method
+!
+!****************************************************************************************************
+!
+  Module Procedure set_ABN_1D
 !
      ID%ABN_Set = .false.
 !
@@ -19,13 +42,13 @@ Contains
            ID%A = B
            ID%B = A
         Else
-           Write (*,'(a,1pe14.7)') 'set_ABN: A=B', A
+           Write (*,'(a,1pe14.7)') 'set_ABN_1D: A=B', A
            ID%Error = .true.
         End If
 !
         ID%N = N
         If ( ID%N .le. 1_ikind ) Then
-           Write (*,'(a)') 'set_ABN: N <= 1'
+           Write (*,'(a)') 'set_ABN_1D: N <= 1'
            ID%Error = .true.
         End If
 !
@@ -33,30 +56,105 @@ Contains
 !
      Else
 !
-        Write (*,'(a)') 'set_Method must be called before set_Method'
+        Write (*,'(a)') 'set_ABN_1D: set_Method must be called before this routine'
         ID%Error = .true.
 !
      End If
 !
-  End Procedure set_ABN
+  End Procedure set_ABN_1D
 !
-  Module Procedure set_Method
+!****************************************************************************************************
 !
-! Reset all flags
+  Module Procedure set_ABN_MD
 !
-     ID%Method_Set = .false.
-     ID%ABN_Set    = .false.
-     ID%Error      = .false.
+     Integer(KIND=ikind) :: d
 !
-     If ( Method .ge. ID%Rect_Left  .and.  Method .le. ID%Gauss ) Then
-        ID%Method = Method
+     ID%ABN_Set = .false.
+!
+     If ( ID%Method_Set ) Then
+!
+        If ( Size(A) .ne. Size(B) ) Then
+!
+           Write (*,'(a)') 'set_ABN_MD: Dimensions for A and B values do not match'
+           ID%Error = .true.
+!
+        Else
+!
+           ID%Dimen = Size ( A )
+           If ( Allocated ( ID%A_MD ) ) Deallocate ( ID%A_MD )
+           If ( Allocated ( ID%B_MD ) ) Deallocate ( ID%B_MD )
+           Allocate ( ID%A_MD(ID%Dimen) )
+           Allocate ( ID%B_MD(ID%Dimen) )
+           Do d = 1, ID%Dimen
+              If ( A(d) .lt. B(d) ) Then
+                 ID%A_MD(d) = A(d)
+                 ID%B_MD(d) = B(d)
+              Else If ( A(d) .gt. B(d) ) Then
+                 ID%A_MD(d) = B(d)
+                 ID%B_MD(d) = A(d)
+              Else
+                 Write (*,'(a,1pe14.7,a,i3)') 'set_ABN_MD: A=B', ID%A_MD(d), ' for dimension ', d
+                 ID%Error = .true.
+              End If
+           End Do
+!
+           ID%N = Samples
+           If ( ID%N .le. 1_ikind ) Then
+              Write (*,'(a)') 'set_ABN_MD: Samples <= 1'
+              ID%Error = .true.
+           End If
+!
+           ID%ABN_Set = .true.
+!
+        End If
+!
      Else
-        Write (*,'(3(a,i4))') 'Input Method (', Method, ') must be between ',ID%Rect_Left, ' and ', ID%Gauss
+!
+        Write (*,'(a)') 'set_ABN_MD: set_Method must be called before this routine'
         ID%Error = .true.
+!
      End If
 !
-     ID%Method_Set = .true.
+  End Procedure set_ABN_MD
 !
-  End Procedure set_Method
+!****************************************************************************************************
+!
+  Module Procedure get_Rectangular_Left
+     method = ID%Rect_Left
+  End    Procedure get_Rectangular_Left
+!
+  Module Procedure get_Rectangular_Right
+     method = ID%Rect_Right
+  End    Procedure get_Rectangular_Right
+!
+  Module Procedure get_Trapezoid
+     method = ID%Trap
+  End    Procedure get_Trapezoid
+!
+  Module Procedure get_Cubic_Hermit
+     method = ID%Hermit
+  End    Procedure get_Cubic_Hermit
+!
+  Module Procedure get_Simpsons_One_Third
+     method = ID%Simpson1
+  End    Procedure get_Simpsons_One_Third
+!
+  Module Procedure get_Simpsons_Three_Eights
+     method = ID%Simpson2
+  End    Procedure get_Simpsons_Three_Eights
+!
+  Module Procedure get_Piecewise_Gauss
+     method = ID%PW_Gauss
+  End    Procedure get_Piecewise_Gauss
+!
+  Module Procedure get_Gauss
+     method = ID%Gauss
+  End    Procedure get_Gauss
+!
+  Module Procedure get_Monte_Carlo
+     method = ID%Monte_Carlo
+  End    Procedure get_Monte_Carlo
+!
+!****************************************************************************************************
 !
 End Submodule integrate_accessors_smod

@@ -14,7 +14,8 @@ main = "test.f90"
 implicit-external = true
 
 [dependencies]
-kind_parameters = { git = "git@gitlab.com:robert.singleterry-group/kind_parameters.git" }
+kind_parameters  = { git = "git@gitlab.com:robert.singleterry-group/kind_parameters.git"  }
+my_random_number = { git = "git@gitlab.com:robert.singleterry-group/my_random_number.git" }
 
 [dev-dependencies]
 timing          = { git = "git@gitlab.com:robert.singleterry-group/timing.git"          }

@@ -1,5 +1,7 @@
 Program test
 !
+  Use iso_fortran_env, only : ou => output_unit
+!
   Use kind_parameters_mod
   Use timing_data_mod
   Use integration_data_mod
@@ -7,16 +9,31 @@ Program test
 !
   Implicit None
 !
-  Real(KIND=rkind),    Parameter              :: tolm1=-1.0_rkind, tol5=1.0e-5_rkind, tol6=1.0e-6_rkind, tol7=1.0e-7_rkind, tol8=1.0e-8_rkind, tol9=1.0e-9_rkind
-  Real(KIND=rkind),    Parameter              :: tol10=1.0e-10_rkind, tol11=1.0e-11_rkind, tol12=1.0e-12_rkind, tol13=1.0e-13_rkind, tol14=1.0e-14_rkind
-  Integer(KIND=ikind)                         :: i, N, LU, mymode
-  Real(KIND=rkind)                            :: A, B, eB, tol, bmean=1.0e30_rkind, btol, etol, mean
-  Real(KIND=rkind), Allocatable, Dimension(:) :: X, Y, Ym1
-  Character(LEN=128)                          :: bmeth
-  Type ( Integration_Data )                   :: ID
-  Type ( Timing_Data )                        :: TD
+  Real(KIND=rkind),    Parameter                 :: tolm1 = -HUGE(1.0_rkind)
+  Real(KIND=rkind),    Parameter                 :: tol00 = +1.0e-00_rkind
+  Real(KIND=rkind),    Parameter                 :: tol01 = +1.0e-01_rkind
+  Real(KIND=rkind),    Parameter                 :: tol02 = +1.0e-02_rkind
+  Real(KIND=rkind),    Parameter                 :: tol03 = +1.0e-03_rkind
+  Real(KIND=rkind),    Parameter                 :: tol04 = +1.0e-04_rkind
+  Real(KIND=rkind),    Parameter                 :: tol05 = +1.0e-05_rkind
+  Real(KIND=rkind),    Parameter                 :: tol06 = +1.0e-06_rkind
+  Real(KIND=rkind),    Parameter                 :: tol07 = +1.0e-07_rkind
+  Real(KIND=rkind),    Parameter                 :: tol08 = +1.0e-08_rkind
+  Real(KIND=rkind),    Parameter                 :: tol09 = +1.0e-09_rkind
+  Real(KIND=rkind),    Parameter                 :: tol10 = +1.0e-10_rkind
+  Real(KIND=rkind),    Parameter                 :: tol11 = +1.0e-11_rkind
+  Real(KIND=rkind),    Parameter                 :: tol12 = +1.0e-12_rkind
+  Real(KIND=rkind),    Parameter                 :: tol13 = +1.0e-13_rkind
+  Real(KIND=rkind),    Parameter                 :: tol14 = +1.0e-14_rkind
 !
-  Procedure ( Integration_Function ), Pointer :: F1 => null()
+  Integer(KIND=ikind)                            :: i, N, LU, mymode
+  Real(KIND=rkind)                               :: A, B, eB, tol, bmean=1.0e30_rkind, btol, etol, mean
+  Real(KIND=rkind), Allocatable, Dimension(:)    :: X, Y, Ym1, A_2D, B_2D, A_6D, B_6D
+  Character(LEN=128)                             :: bmeth, string
+  Type ( Integration_Data )                      :: ID
+  Type ( Timing_Data )                           :: TD
+!
+  Procedure ( Integration_Function_1D ), Pointer :: F1 => null()
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Open output file
@@ -35,8 +52,8 @@ Program test
 ! Setting values for integration
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  Write ( *, '(/,a)' ) '**************************************************************'
-  Write ( *, '(a)' ) 'Setting values:'
+  Write ( ou, '(/,a)' ) '**************************************************************'
+  Write ( ou, '(a)' ) 'Setting values:'
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Set initial parameters for integration
@@ -46,8 +63,18 @@ Program test
   B = 1.0_rkind
   eB = A
   N = 100002_ikind
-  Write ( *, '(a,1pe14.7,1x,1pe14.7,1x,i10)' ) 'Set values: A/B/N = ', A, B, N
+  Write ( ou, '(a,1pe14.7,1x,1pe14.7,1x,i10)' ) 'Set 1D values: A/B/N = ', A, B, N
   F1 => Pi_Func
+!
+  A_2D = [ -1.0_rkind, -2.0_rkind ]
+  B_2D = [ +1.0_rkind, +2.0_rkind ]
+  Write ( ou, '(a,:,100(1pe14.7,1x))' ) 'Set 2D values: A = ', A_2D
+  Write ( ou, '(a,:,100(1pe14.7,1x))' ) 'Set 2D values: B = ', B_2D
+!
+  A_6D = [ -1.0_rkind, -2.0_rkind, -3.0_rkind, -4.0_rkind, -5.0_rkind, -6.0_rkind ]
+  B_6D = [ +1.0_rkind, +2.0_rkind, +3.0_rkind, +4.0_rkind, +5.0_rkind, +6.0_rkind ]
+  Write ( ou, '(a,:,100(1pe14.7,1x))' ) 'Set 6D values: A = ', A_6D
+  Write ( ou, '(a,:,100(1pe14.7,1x))' ) 'Set 6D values: B = ', B_6D
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Calculate X values to compare with same algorithm in constant delta integration
@@ -59,7 +86,7 @@ Program test
   End Do
   If ( absolute ( A, X(1), tol14 ) ) Error Stop "A not equal to X(1) to 1.0e-14 with N=100,002"
   If ( absolute ( B, X(N), tol14 ) ) Error Stop "B not equal to X(N) to 1.0e-14 with N=100,002"
-  Write ( *, '(a,1pe14.7,1x,1pe14.7)' ) 'Set X values, X(1), X(N) = ', X(1), X(N)
+  Write ( ou, '(a,1pe14.7,1x,1pe14.7)' ) 'Set X values, X(1), X(N) = ', X(1), X(N)
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Calculate Ym1 values to compare with same algorithm in constant delta integration
@@ -69,7 +96,7 @@ Program test
   Do i = 1, N-1
      Ym1(i) = F1 ( X(i) )
   End Do
-  Write ( *, '(a,1pe14.7,1x,1pe14.7)' ) 'Set Ym1 values, Ym1(1), Ym1(N-1) = ', Ym1(1), Ym1(N-1)
+  Write ( ou, '(a,1pe14.7,1x,1pe14.7)' ) 'Set Ym1 values, Ym1(1), Ym1(N-1) = ', Ym1(1), Ym1(N-1)
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Calculate Y values to compare with same algorithm in constant delta integration
@@ -81,44 +108,47 @@ Program test
   End Do
   If ( absolute ( F1(A), Y(1), tol14 ) ) Error Stop "pi_func(A) not equal to Y(1) to 1.0e-14 with N=100,002"
   If ( absolute ( F1(B), Y(N), tol14 ) ) Error Stop "pi_func(B) not equal to Y(N) to 1.0e-14 with N=100,002"
-  Write ( *, '(a,3(1pe14.7,a),1pe14.7)' ) 'Set Y values, Y(1), Y(N) = ', Y(1), ' = ', F1(A), ' and ', Y(N), ' = ', F1(B)
+  Write ( ou, '(a,3(1pe14.7,a),1pe14.7)' ) 'Set Y values, Y(1), Y(N) = ', Y(1), ' = ', F1(A), ' and ', Y(N), ' = ', F1(B)
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Checking that error checks are working
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  Write ( *, '(/,a)' ) '**************************************************************'
-  Write ( *, '(a)' ) 'Checking Errors:'
+  Write ( ou, '(/,a)' ) '**************************************************************'
+  Write ( ou, '(a)' ) 'Checking Errors:'
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Check X and Y are not the same size error
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  mymode = ID%Rect_Left
+  mymode = ID%get_Rectangular_Left()
   tol    = tolm1
   N      = 100002_ikind
-  Write ( *, '(a)', advance='no' ) 'Testing for X and Ym1 are not the same size Error: '
-  Call IF_Test ( mymode, tol, mean, etol, bmean, btol, bmeth, X=X, Y=Ym1 )
+  Write ( ou, '(a)', advance='no' ) 'Testing for X and Ym1 are not the same size Error: '
+  Flush(ou)
+  Call IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, X=X, Y=Ym1 )
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Check N = 1
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  mymode = ID%Rect_Right
+  mymode = ID%get_Rectangular_Right()
   tol    = tolm1
   N      = 1_ikind
-  Write ( *, '(a)', advance='no' ) 'Testing for N=1 Error: '
-  Call IF_Test ( mymode, tol, mean, etol, bmean, btol, bmeth, N=N, A=A, B=B )
+  Write ( ou, '(a)', advance='no' ) 'Testing for N=1 Error: '
+  Flush(ou)
+  Call IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, N=N, A=A, B=B )
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Check A=B
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  mymode = ID%Trap
+  mymode = ID%get_Trapezoid()
   tol    = tolm1
   N      = 100002_ikind
-  Write ( *, '(a)', advance='no' ) 'Testing for A=B Error: '
-  Call IF_Test ( mymode, tol, mean, etol, bmean, btol, bmeth, N=N, A=A, B=eB )
+  Write ( ou, '(a)', advance='no' ) 'Testing for A=B Error: '
+  Flush(ou)
+  Call IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, N=N, A=A, B=eB )
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Check Method incorrect
@@ -127,152 +157,232 @@ Program test
   mymode = 0
   tol    = tolm1
   N      = 100002_ikind
-  Write ( *, '(a)', advance='no' ) 'Tested for incorrect method: '
-  Call IF_Test ( mymode, tol, mean, etol, bmean, btol, bmeth, N=N, A=A, B=B )
+  Write ( ou, '(a)', advance='no' ) 'Tested for incorrect method '
+  Flush(ou)
+  Call IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, N=N, A=A, B=B )
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Write to user
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  Write ( *, '(/,a  )' ) '**************************************************************'
-  Write ( *, '(  a  )' ) 'Starting Integration Methods with 1000 iterations for timing'
-  Write ( *, '(  a,/)' ) '**************************************************************'
+  Write ( ou, '(/,a  )' ) '**************************************************************'
+  Write ( ou, '(  a  )' ) 'Starting Integration Methods with 1000 iterations for timing'
+  Write ( ou, '(  a,/)' ) '**************************************************************'
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Rectangle Left
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  Write ( *, '(a,t40)', advance='no' ) 'Starting Rectangular Left'
-  mymode = ID%Rect_Left
-  tol    = tol5
+  string = adjustl('Rectangular Left')
+  Write ( ou, '(a30)', advance='no' ) string
+  Flush(ou)
+  mymode = ID%get_Rectangular_Left()
+  tol    = tol05
   N      = 100002_ikind
-  Call IF_Test ( mymode, tol, mean, etol, bmean, btol, bmeth, N=N, A=A, B=B )
-  Write ( *, '(3x,2(a,1pe10.3))', advance='no' ) 'Using Function,   mean = ', mean, '   tol = ', etol
-  Call IF_Test ( mymode, tol, mean, etol, bmean, btol, bmeth, X=X, Y=Y )
-  Write ( *, '(3x,2(a,1pe10.3))'               ) 'Using Table Data, mean = ', mean, '   tol = ', etol
+  Call IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, N=N, A=A, B=B )
+  Write ( ou, '(3x,a,2(a,1pe10.3))', advance='no' ) 'Using Function,   ', 'mean = ', mean, ' secs  w/tol = ', etol
+  Flush(ou)
+  Call IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, X=X, Y=Y )
+  Write ( ou, '(3x,a,2(a,1pe10.3))', advance='no' ) 'Using Table Data, ', 'mean = ', mean, ' secs  w/tol = ', etol
+  Write ( ou, * )
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Rectangle Right
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  Write ( *, '(a,t40)', advance='no' ) 'Starting Rectangular Right'
-  mymode = ID%Rect_Right
-  tol    = tol5
+  string = adjustl('Rectangular Right')
+  Write ( ou, '(a30)', advance='no' ) string
+  Flush(ou)
+  mymode = ID%get_Rectangular_Right()
+  tol    = tol05
   N      = 100002_ikind
-  Call IF_Test ( mymode, tol, mean, etol, bmean, btol, bmeth, N=N, A=A, B=B )
-  Write ( *, '(3x,2(a,1pe10.3))', advance='no' ) 'Using Function,   mean = ', mean, '   tol = ', etol
-  Call IF_Test ( mymode, tol, mean, etol, bmean, btol, bmeth, X=X, Y=Y )
-  Write ( *, '(3x,2(a,1pe10.3))'               ) 'Using Table Data, mean = ', mean, '   tol = ', etol
+  Call IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, N=N, A=A, B=B )
+  Write ( ou, '(3x,a,2(a,1pe10.3))', advance='no' ) 'Using Function,   ', 'mean = ', mean, ' secs  w/tol = ', etol
+  Flush(ou)
+  Call IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, X=X, Y=Y )
+  Write ( ou, '(3x,a,2(a,1pe10.3))', advance='no' ) 'Using Table Data, ', 'mean = ', mean, ' secs  w/tol = ', etol
+  Write ( ou, * )
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Trapezoidal
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  Write ( *, '(a,t40)', advance='no' ) 'Starting Trapezoidal'
-  mymode = ID%Trap
+  string = adjustl('Trapezoidal')
+  Write ( ou, '(a30)', advance='no' ) string
+  Flush(ou)
+  mymode = ID%get_Trapezoid()
   tol    = tol11
   N      = 100002_ikind
-  Call IF_Test ( mymode, tol, mean, etol, bmean, btol, bmeth, N=N, A=A, B=B )
-  Write ( *, '(3x,2(a,1pe10.3))', advance='no' ) 'Using Function,   mean = ', mean, '   tol = ', etol
-  Call IF_Test ( mymode, tol, mean, etol, bmean, btol, bmeth, X=X, Y=Y )
-  Write ( *, '(3x,2(a,1pe10.3))'               ) 'Using Table Data, mean = ', mean, '   tol = ', etol
+  Call IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, N=N, A=A, B=B )
+  Write ( ou, '(3x,a,2(a,1pe10.3))', advance='no' ) 'Using Function,   ', 'mean = ', mean, ' secs  w/tol = ', etol
+  Flush(ou)
+  Call IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, X=X, Y=Y )
+  Write ( ou, '(3x,a,2(a,1pe10.3))', advance='no' ) 'Using Table Data, ', 'mean = ', mean, ' secs  w/tol = ', etol
+  Write ( ou, * )
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Cubic Hermit
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  Write ( *, '(a,t40)', advance='no' ) 'Starting Cubic Hermit'
-  mymode = ID%Hermit
-  tol    = tol13
+  string = adjustl('Cubic Hermit')
+  Write ( ou, '(a30)', advance='no' ) string
+  Flush(ou)
+  mymode = ID%get_Cubic_Hermit()
+  tol    = tol14
   N      = 100002_ikind
-  Call IF_Test ( mymode, tol, mean, etol, bmean, btol, bmeth, N=N, A=A, B=B )
-  Write ( *, '(3x,2(a,1pe10.3))', advance='no' ) 'Using Function,   mean = ', mean, '   tol = ', etol
-  Call IF_Test ( mymode, tol, mean, etol, bmean, btol, bmeth, X=X, Y=Y )
-  Write ( *, '(3x,2(a,1pe10.3))'               ) 'Using Table Data, mean = ', mean, '   tol = ', etol
+  Call IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, N=N, A=A, B=B )
+  Write ( ou, '(3x,a,2(a,1pe10.3))', advance='no' ) 'Using Function,   ', 'mean = ', mean, ' secs  w/tol = ', etol
+  Flush(ou)
+  Call IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, X=X, Y=Y )
+  Write ( ou, '(3x,a,2(a,1pe10.3))', advance='no' ) 'Using Table Data, ', 'mean = ', mean, ' secs  w/tol = ', etol
+  Write ( ou, * )
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! 1/3 Simpson's Rule
 !   N needs to be a multiple of 2
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  Write ( *, '(a,t40)', advance='no' ) 'Starting 1/3 Simpsons Rule'
-  mymode = ID%Simpson1
-  tol    = tol5
+  string = adjustl('1/3 Simpsons Rule')
+  Write ( ou, '(a30)', advance='no' ) string
+  Flush(ou)
+  mymode = ID%get_Simpsons_One_Third()
+  tol    = tol05
   N      = 100002_ikind
-  Call IF_Test ( mymode, tol, mean, etol, bmean, btol, bmeth, N=N, A=A, B=B )
-  Write ( *, '(3x,2(a,1pe10.3))', advance='no' ) 'Using Function,   mean = ', mean, '   tol = ', etol
-  Call IF_Test ( mymode, tol, mean, etol, bmean, btol, bmeth, X=X, Y=Y )
-  Write ( *, '(3x,2(a,1pe10.3))'               ) 'Using Table Data, mean = ', mean, '   tol = ', etol
+  Call IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, N=N, A=A, B=B )
+  Write ( ou, '(3x,a,2(a,1pe10.3))', advance='no' ) 'Using Function,   ', 'mean = ', mean, ' secs  w/tol = ', etol
+  Flush(ou)
+  Call IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, X=X, Y=Y )
+  Write ( ou, '(3x,a,2(a,1pe10.3))', advance='no' ) 'Using Table Data, ', 'mean = ', mean, ' secs  w/tol = ', etol
+  Write ( ou, * )
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! 3/8 Simpson's Rule
 !   N needs to be a multiple of 3
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  Write ( *, '(a,t40)', advance='no' ) 'Starting 3/8 Simpsons Rule'
-  mymode = ID%Simpson2
-  tol    = tol6
+  string = adjustl('3/8 Simpsons Rule')
+  Write ( ou, '(a30)', advance='no' ) string
+  Flush(ou)
+  mymode = ID%get_Simpsons_three_eights()
+  tol    = tol06
   N      = 100002_ikind
-  Call IF_Test ( mymode, tol, mean, etol, bmean, btol, bmeth, N=N, A=A, B=B )
-  Write ( *, '(3x,2(a,1pe10.3))', advance='no' ) 'Using Function,   mean = ', mean, '   tol = ', etol
-  Call IF_Test ( mymode, tol, mean, etol, bmean, btol, bmeth, X=X, Y=Y )
-  Write ( *, '(3x,2(a,1pe10.3))'               ) 'Using Table Data, mean = ', mean, '   tol = ', etol
+  Call IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, N=N, A=A, B=B )
+  Write ( ou, '(3x,a,2(a,1pe10.3))', advance='no' ) 'Using Function,   ', 'mean = ', mean, ' secs  w/tol = ', etol
+  Flush(ou)
+  Call IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, X=X, Y=Y )
+  Write ( ou, '(3x,a,2(a,1pe10.3))', advance='no' ) 'Using Table Data, ', 'mean = ', mean, ' secs  w/tol = ', etol
+  Write ( ou, * )
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Piece-wise Gaussian
 !   N = 2
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  Write ( *, '(a,t40)', advance='no' ) 'Starting Piecewise Gaussian with N=2'
-  mymode = ID%PW_Gauss
+  string = adjustl('3/8 Simpsons Rule')
+  Write ( ou, '(a30)', advance='no' ) string
+  Flush(ou)
+  mymode = ID%get_Piecewise_Gauss()
   tol    = tol13
   N      = 2_ikind
-  Call IF_Test ( mymode, tol, mean, etol, bmean, btol, bmeth, N=N, A=A, B=B )
-  Write ( *, '(3x,2(a,1pe10.3))'               ) 'Using Function,   mean = ', mean, '   tol = ', etol
+  Call IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, N=N, A=A, B=B )
+  Write ( ou, '(3x,a,2(a,1pe10.3))', advance='no' ) 'Using Function,   ', 'mean = ', mean, ' secs  w/tol = ', etol
+  Write ( ou, * )
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Gaussian
 !   N = 8 (matches ther tol for PW_Gauss above)
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  Write ( *, '(a,t40)', advance='no' ) 'Starting Gaussian with N=10'
-  mymode = ID%Gauss
+  string = adjustl('3/8 Simpsons Rule')
+  Write ( ou, '(a30)', advance='no' ) string
+  Flush(ou)
+  mymode = ID%get_Gauss()
   tol    = tol13
   N      = 10_ikind
-  Call IF_Test ( mymode, tol, mean, etol, bmean, btol, bmeth, N=N, A=A, B=B )
-  Write ( *, '(3x,2(a,1pe10.3))'               ) 'Using Function,   mean = ', mean, '   tol = ', etol
+  Call IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, N=N, A=A, B=B )
+  Write ( ou, '(3x,a,2(a,1pe10.3))', advance='no' ) 'Using Function,   ', 'mean = ', mean, ' secs  w/tol = ', etol
+  Write ( ou, * )
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Piece-wise Gaussian
 !   N = 31
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  Write ( *, '(a,t40)', advance='no' ) 'Starting Piecewise Gaussian with N=31'
-  mymode = ID%PW_Gauss
+  string = adjustl('Piecewise Gaussian with N=31')
+  Write ( ou, '(a30)', advance='no' ) string
+  Flush(ou)
+  mymode = ID%get_Piecewise_Gauss()
   tol    = tol13
   N      = 31_ikind
-  Call IF_Test ( mymode, tol, mean, etol, bmean, btol, bmeth, N=N, A=A, B=B )
-  Write ( *, '(3x,2(a,1pe10.3))'               ) 'Using Function,   mean = ', mean, '   tol = ', etol
+  Call IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, N=N, A=A, B=B )
+  Write ( ou, '(3x,a,2(a,1pe10.3))', advance='no' ) 'Using Function,   ', 'mean = ', mean, ' secs  w/tol = ', etol
+  Write ( ou, * )
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Gaussian
 !   N = 31 (matches ther tol for PW_Gauss above)
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  Write ( *, '(a,t40)', advance='no' ) 'Starting Gaussian with N=31'
-  mymode = ID%Gauss
+  string = adjustl('Gaussian with N=31')
+  Write ( ou, '(a30)', advance='no' ) string
+  Flush(ou)
+  mymode = ID%get_Gauss()
   tol    = tol13
   N      = 31_ikind
-  Call IF_Test ( mymode, tol, mean, etol, bmean, btol, bmeth, N=N, A=A, B=B )
-  Write ( *, '(3x,2(a,1pe10.3))'               ) 'Using Function,   mean = ', mean, '   tol = ', etol
+  Call IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, N=N, A=A, B=B )
+  Write ( ou, '(3x,a,2(a,1pe10.3))', advance='no' ) 'Using Function,   ', 'mean = ', mean, ' secs  w/tol = ', etol
+  Write ( ou, * )
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Monte Carlo for Pi
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  string = adjustl('1D Monte Carlo')
+  Write ( ou, '(a30)', advance='no' ) string
+  Flush(ou)
+  mymode = ID%get_Monte_Carlo()
+  tol    = tol03
+  N      = 1000000_ikind
+  Call IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, N=N, A=A, B=B )
+  Write ( ou, '(3x,a,2(a,1pe10.3))', advance='no' ) 'Using Function,   ', 'mean = ', mean, ' secs  w/tol = ', etol
+  Write ( ou, * )
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Monte Carlo for X(1)^2 + X(2)^3
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  string = adjustl('2D Monte Carlo')
+  Write ( ou, '(a30)', advance='no' ) string
+  Flush(ou)
+  mymode = ID%get_Monte_Carlo()
+  tol    = tol02
+  N      = 1000000_ikind
+  Call IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, N=N, A_MD=A_2D, B_MD=B_2D, D=2 )
+  Write ( ou, '(3x,a,2(a,1pe10.3))', advance='no' ) 'Using Function,   ', 'mean = ', mean, ' secs  w/tol = ', etol
+  Write ( ou, * )
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Monte Carlo for X(1)^2 + X(2)^2 + X(3)^2 + x(4)^2 + X(5)^2 + X(6)^2
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  string = adjustl('6D Monte Carlo')
+  Write ( ou, '(a30)', advance='no' ) string
+  Flush(ou)
+  mymode = ID%get_Monte_Carlo()
+  tol    = tol03
+  N      = 1000000_ikind
+  Call IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, N=N, A_MD=A_6D, B_MD=B_6D, D=6 )
+  Write ( ou, '(3x,a,2(a,1pe10.3))', advance='no' ) 'Using Function,   ', 'mean = ', mean, ' secs  w/tol = ', etol
+  Write ( ou, * )
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Close file
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  Write ( unit=LU, fmt='(20("*")," WINNER")' )
+  Write ( unit=LU, fmt='(20("*")," SPEED WINNER")' )
   Write ( unit=LU, fmt=1 ) trim(bmeth), bmean, btol
-  Write ( unit=LU, fmt='(20("*")," WINNER")' )
+!  Write ( unit=LU, fmt='(20("*")," TOLERANCE WINNER")' )
+!  Write ( unit=LU, fmt=1 ) trim(bmeth), bmean, btol
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Close file
@@ -284,9 +394,7 @@ Program test
 ! All passed!
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  Write ( *, '(/,a)' ) '**************************************************************'
-  Write ( *, '(  a)' ) 'Test passed.'
-  Write ( *, '(  a)' ) '**************************************************************'
+  Write ( ou, '(/,a)' ) 'Test passed.'
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Format Statements
@@ -300,7 +408,7 @@ Contains
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  Subroutine IF_Test ( mymode, tol, mean, etol, bmean, btol, bmeth, N, A, B, X, Y )
+  Subroutine IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, D, N, A, B, A_MD, B_MD, X, Y )
 !
     Use kind_parameters_mod
     Use timing_data_mod
@@ -309,33 +417,60 @@ Contains
 !
     Implicit None
 !
-    Integer(KIND=ikind), Parameter                                        :: iter=1000
-    Real(KIND=rkind),    Parameter                                        :: pi = 4.0_rkind * atan ( 1.0_rkind )
+    Integer(KIND=ikind), Parameter                           :: iter=1000
+    Real(KIND=rkind),    Parameter                           :: pi = 4.0_srkind * atan ( 1.0_srkind )
+    Real(KIND=rkind),    Parameter                           :: dd = 8.0_srkind / 3.0_srkind
+    Real(KIND=rkind),    Parameter                           :: d6 = 1397760.0_srkind
 !
-    Integer(KIND=ikind),                                      Intent(in)  :: mymode
-    Real(KIND=rkind),                                         Intent(in)  :: tol
-    Real(KIND=rkind),                                         Intent(out) :: bmean, btol, etol, mean
-    Character(LEN=*),                                         Intent(out) :: bmeth
+    Integer(KIND=ikind),                         Intent(in)  :: mymode, LU
+    Real(KIND=rkind),                            Intent(in)  :: tol
+    Real(KIND=rkind),                            Intent(out) :: bmean, btol, etol, mean
+    Character(LEN=*),                            Intent(out) :: bmeth
 !
-    Integer(KIND=ikind), Optional,                            Intent(in)  :: N
-    Real(KIND=rkind),    Optional,                            Intent(in)  :: A, B
+    Integer(KIND=ikind), Optional,               Intent(in)  :: N, D
+    Real(KIND=rkind),    Optional,               Intent(in)  :: A, B
 !
-    Real(KIND=rkind),    Optional, Allocatable, Dimension(:), Intent(in)  :: X, Y
+    Real(KIND=rkind),    Optional, Dimension(:), Intent(in)  :: X, Y, A_MD, B_MD
 !
-    Integer(KIND=ikind)                                                   :: i
-    Real(KIND=rkind)                                                      :: apx_pi
-    Character(LEN=64)                                                     :: ctol, cN, CNtol
-    Logical                                                               :: F
+    Integer(KIND=ikind)                                      :: i, N_IN, D_IN
+    Real(KIND=rkind)                                         :: apx, A_IN, B_IN
+    Real(KIND=rkind), Allocatable, Dimension(:)              :: X_IN, Y_IN, A_MD_IN, B_MD_IN
+    Character(LEN=64)                                        :: ctol, cN, CNtol
+    Logical                                                  :: F, MD
 !
-    Procedure ( Integration_Function ), Pointer                           :: F1=>null()
+    Procedure ( Integration_Function_1D ), Pointer           :: F1=>null()
+    Procedure ( Integration_Function_MD ), Pointer           :: F2=>null()
+    Procedure ( Integration_Function_MD ), Pointer           :: F6=>null()
 !
     F1 => Pi_Func
+    F2 => M2_Func
+    F6 => M6_Func
 !
     Call ID%set_Method ( mymode )
     If ( Present(X)  .and. Present(Y) ) Then
+       Allocate ( X_IN(Size(X)), source=X )
+       Allocate ( Y_IN(Size(Y)), source=Y )
        F = .false.
     Else If ( Present(N) ) Then
-       Call ID%set_ABN ( A, B, N )
+       If ( Present(D) ) Then
+          D_IN = D
+          N_IN = N
+          Allocate ( A_MD_IN(Size(A_MD)), source=A_MD )
+          Allocate ( B_MD_IN(Size(B_MD)), source=B_MD )
+          Call ID%set_ABN ( A_MD_IN, B_MD_IN, N_IN )
+          If ( D_IN .gt. 1_ikind ) Then
+             MD = .true.
+          Else
+             MD = .false.
+          End If
+       Else
+          D_IN = 1
+          N_IN = N
+          A_IN = A
+          B_IN = B
+          Call ID%set_ABN ( A_IN, B_IN, N_IN )
+          MD = .false.
+       End If
        F = .true.
     End If
     Call TD%set_N ( 2 )
@@ -343,19 +478,29 @@ Contains
     Call TD%Time ( )
     Do i = 1, iter
        If ( F ) Then
-          apx_pi = ID%Integrate ( F1 )
-          If ( apx_pi .lt. 0.0_rkind ) Exit
+          If ( MD ) Then
+             If ( D_IN .eq. 2_ikind ) Then
+                apx = ID%Integrate ( F2, D_IN )
+                If ( apx .eq. -HUGE(1.0_rkind) ) Exit
+             Else If ( D_IN .eq. 6_ikind ) Then
+                apx = ID%Integrate ( F6, D_IN )
+                If ( apx .eq. -HUGE(1.0_rkind) ) Exit
+             End If
+          Else
+             apx = ID%Integrate ( F1 )
+             If ( apx .eq. -HUGE(1.0_rkind) ) Exit
+          End If
        Else
-          apx_pi = ID%Integrate ( X, Y )
-          If ( apx_pi .lt. 0.0_rkind ) Exit
+          apx = ID%Integrate ( X_IN, Y_IN )
+          If ( apx .eq. -HUGE(1.0_rkind) ) Exit
        End If
     End Do
     Call TD%Time ( )
 !
     If ( F ) Then
-       Write ( cN, '(i6.6)' ) N
+       Write ( cN, '(i8.8)' ) N
     Else
-       Write ( cN, '(i6.6)' ) Size(X)
+       Write ( cN, '(i8.8)' ) Size(X)
     End If
     Write ( ctol, '(1pe8.1)' ) tol
     If ( F ) Then
@@ -365,26 +510,47 @@ Contains
     End If
 !
     If ( tol .lt. 0.0_rkind ) Then
-       If ( absolute ( apx_pi, tol, 1.0e-10_rkind ) ) Then
-          Write(*,1) ID%CMethods(mymode), trim(cNtol)
-          Error Stop "Test Failed."
+       If ( absolute ( apx, tol, 1.0e-10_rkind ) ) Then
+          Write(*,1) ID%Convert_Method_2_Name(mymode), trim(cNtol)
+          Error Stop "tol <= 0 Test Failed."
        End If
     Else
-       If ( absolute ( apx_pi, pi, tol ) ) Then
-          Write(*,1) ID%CMethods(mymode), trim(cNtol)
-          Error Stop "Test Failed."
+       If ( MD ) Then
+          If ( D_IN .eq. 2_ikind ) Then
+             If ( absolute ( apx, dd, tol ) ) Then
+                Write(*,1) ID%Convert_Method_2_Name(mymode), trim(cNtol)
+                Error Stop "D=2 tol > 0 Test Failed."
+             End If
+          Else If ( D_IN .eq. 6_ikind ) Then
+             If ( absolute ( apx, d6, tol ) ) Then
+                Write(*,1) ID%Convert_Method_2_Name(mymode), trim(cNtol)
+                Error Stop "D=6 tol > 0 Test Failed."
+             End If
+          End If
+       Else
+          If ( absolute ( apx, pi, tol ) ) Then
+             Write(*,1) ID%Convert_Method_2_Name(mymode), trim(cNtol)
+             Error Stop "D=1 tol > 0 Test Failed."
+          End If
        End If
     End If
 !
     mean = TD%Delta_Time(2,1) / real(iter)
-    etol = abs(pi-apx_pi)/pi
 !
-    If ( tol .gt. 0.0_rkind ) Write ( unit=LU, fmt=1 ) ID%CMethods(mymode), trim(cNtol), mean, etol
+    If ( D_IN .eq. 2_ikind ) Then
+       etol = abs(apx-dd)/abs(dd)
+    Else If ( D_IN .eq. 6_ikind ) Then
+       etol = abs(apx-d6)/abs(d6)
+    Else
+       etol = abs(apx-pi)/abs(pi)
+    End If
+!
+    If ( tol .gt. 0.0_rkind ) Write ( unit=LU, fmt=1 ) ID%Convert_Method_2_Name(mymode), trim(cNtol), mean, etol
 !
     If ( bmean .gt. mean  .and.  tol .gt. 0.0_rkind ) Then
        bmean = mean
        btol  = etol
-       bmeth = ID%CMethods(mymode) // ' ' // cNtol
+       bmeth = ID%Convert_Method_2_Name(mymode) // ' ' // cNtol
     End If
 !
 1   Format ( a, 1x, a, :, 2x, 'Mean Time = ', 1pe14.7, ' secs  tolerance = ', 1pe14.7 )

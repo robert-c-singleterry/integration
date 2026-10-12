@@ -5,7 +5,7 @@ Module integration_function_mod
   Implicit None
 !
   Private
-  Public :: Pi_Func
+  Public :: Pi_Func, M2_Func, M6_Func
 !
   Interface
 !
@@ -14,6 +14,18 @@ Module integration_function_mod
        Real(KIND=rkind), Intent(in) :: x
        Real(KIND=rkind)             :: ans
      End Function Pi_Func
+!
+     Module Function M2_Func ( x ) Result ( ans )
+       Implicit None
+       Real(KIND=rkind), Dimension(:), Intent(in) :: x
+       Real(KIND=rkind)                           :: ans
+     End Function M2_Func
+!
+     Module Function M6_Func ( x ) Result ( ans )
+       Implicit None
+       Real(KIND=rkind), Dimension(:), Intent(in) :: x
+       Real(KIND=rkind)                           :: ans
+     End Function M6_Func
 !
   End Interface
 !

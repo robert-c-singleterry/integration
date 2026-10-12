@@ -6,20 +6,20 @@ Submodule ( integration_data_mod ) integrate_smod
 !
 Contains
 !
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!****************************************************************************************************
 !
-  Module Procedure Func_Integrate
+  Module Procedure Func_Integrate_1D
 !
      Integer(KIND=ikind)           :: i
 !
      If ( ID%Method_Set  .and.  ID%ABN_Set ) Then
 !
-        If ( .not. ( ID%Method .eq. ID%Gauss ) ) Then
+        If ( ( ID%Method .ge. ID%Method_F_First )  .and.  ( ID%Method .le. ID%Method_F_Last ) ) Then
            If ( Allocated ( ID%X ) ) Deallocate ( ID%X, ID%Y )
            Allocate ( ID%X(ID%N), ID%Y(ID%N) )
            Do i = 1, ID%N
               ID%X(i) = ID%A + ( real(i-1) * ( ID%B - ID%A ) / real(ID%N-1) )
-              If ( .not. ( ID%Method .eq. ID%PW_Gauss) ) Then
+              If ( ID%Method .ne. ID%PW_Gauss ) Then
                  ID%Y(i) = Func ( ID%X(i) )
               End If
            End Do
@@ -27,48 +27,87 @@ Contains
 !
         If ( .not. ID%Error ) Then
 !
-           If      ( ID%Method .eq. ID%Rect_Left  ) Then
+           If      ( ID%Method .eq. ID%Rect_Left   ) Then
               ans = ID%RL ( )
-           Else If ( ID%Method .eq. ID%Rect_Right ) Then
+           Else If ( ID%Method .eq. ID%Rect_Right  ) Then
               ans = ID%RR ( )
-           Else If ( ID%Method .eq. ID%Trap       ) Then
+           Else If ( ID%Method .eq. ID%Trap        ) Then
               ans = ID%TP ( )
-           Else If ( ID%Method .eq. ID%Hermit     ) Then
+           Else If ( ID%Method .eq. ID%Hermit      ) Then
               ans = ID%HT ( )
-           Else If ( ID%Method .eq. ID%Simpson1   ) Then
+           Else If ( ID%Method .eq. ID%Simpson1    ) Then
               ans = ID%S1 ( )
-           Else If ( ID%Method .eq. ID%Simpson2   ) Then
+           Else If ( ID%Method .eq. ID%Simpson2    ) Then
               ans = ID%S2 ( )
-           Else If ( ID%Method .eq. ID%PW_Gauss   ) Then
+           Else If ( ID%Method .eq. ID%PW_Gauss    ) Then
               ans = ID%PWG ( Func )
-           Else If ( ID%Method .eq. ID%Gauss      ) Then
+           Else If ( ID%Method .eq. ID%Gauss       ) Then
               ans = ID%GA ( Func )
+           Else If ( ID%Method .eq. ID%Monte_Carlo ) Then
+              ans = ID%MC_1D ( Func )
            Else
-              Write (*,'(a)') 'Func_Integrate - Invalid Method'
+              Write (*,'(a,i2)') 'Func_Integrate_1D: Invalid Method = ', ID%Method
               ID%Error = .true.
            End If
 !
            If ( ID%Error ) Then
-              Write (*,'(a)') 'Func_Integrate Failed'
-              ans = -1.0_rkind
+              Write (*,'(a)') 'Func_Integrate_1D Failed'
+              ans = -HUGE(1.0_rkind)
            End If
 !
         Else
 !
-           ans = -1.0_rkind
+           ans = -HUGE(1.0_rkind)
 !
         End If
 !
      Else
 !
-        Write (*,'(a)') 'Either Method or ABN not set, please set them'
-        ans = -1.0_rkind
+        Write (*,'(a)') 'Func_Integerate_1D: Either Method or ABN not set, please set them'
+        ans = -HUGE(1.0_rkind)
 !
      End If
 !
-  End Procedure Func_Integrate
+  End Procedure Func_Integrate_1D
 !
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!****************************************************************************************************
+!
+  Module Procedure Func_Integrate_MD
+!
+     Integer(KIND=ikind)           :: i
+!
+     If ( ID%Method_Set  .and.  ID%ABN_Set ) Then
+!
+        If ( .not. ID%Error ) Then
+!
+           If      ( ID%Method .eq. ID%Monte_Carlo  ) Then
+              ans = ID%MC_MD ( Func )
+           Else
+              Write (*,'(a,i2)') 'Func_Integrate_MD: Invalid Method = ', ID%Method
+              ID%Error = .true.
+           End If
+!
+           If ( ID%Error ) Then
+              Write (*,'(a)') 'Func_Integrate_MD Failed'
+              ans = -HUGE(1.0_rkind)
+           End If
+!
+        Else
+!
+           ans = -HUGE(1.0_rkind)
+!
+        End If
+!
+     Else
+!
+        Write (*,'(a)') 'Func_Integate_MD: Either Method or ABN not set, please set them'
+        ans = -HUGE(1.0_rkind)
+!
+     End If
+!
+  End Procedure Func_Integrate_MD
+!
+!****************************************************************************************************
 !
   Module Procedure XY_Integrate
 !
@@ -97,38 +136,38 @@ Contains
               Else If ( ID%Method .eq. ID%Simpson2   ) Then
                  ans = ID%S2 ( )
               Else
-                 Write(*,'(a)') 'XY_Integrate - Invalid Method'
+                 Write(*,'(a,i2)') 'XY_Integrate: Invalid Method = ', ID%Method
                  ID%Error = .true.
               End If
 !
               If ( ID%Error ) Then
                  Write (*,'(a)') 'XY_Integrate Failed'
-                 ans = -1.0_rkind
+                 ans = -HUGE(1.0_rkind)
               End If
 !
            Else
 !
-              ans = -1.0_rkind
+              ans = -HUGE(1.0_rkind)
 !
            End If
 !
         Else
 !
            Write (*,'(a)') 'XY_Integrate: Size of X and Y do not match'
-           ans = -1.0_rkind
+           ans = -HUGE(1.0_rkind)
 !
         End If
 !
      Else
 !
-        Write (*,'(a)') 'Method not set, please set Method'
-        ans = -1.0_rkind
+        Write (*,'(a)') 'XY_Integrate: Method not set, please set Method'
+        ans = -HUGE(1.0_rkind)
 !
      End If
 !
   End Procedure XY_Integrate
 !
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!****************************************************************************************************
 !
   Module Procedure RL
     Integer(KIND=ikind) :: i
@@ -138,7 +177,7 @@ Contains
     End Do
   End Procedure RL
 !
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!====================================================================================================
 !
   Module Procedure RR
     Integer(KIND=ikind) :: i
@@ -148,7 +187,7 @@ Contains
     End Do
   End Procedure RR
 !
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!====================================================================================================
 !
   Module Procedure TP
     Integer(KIND=ikind) :: i
@@ -158,7 +197,7 @@ Contains
     End Do
   End Procedure TP
 !
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!====================================================================================================
 !
   Module Procedure HT
 !
@@ -186,7 +225,7 @@ Contains
 !
   End Procedure HT
 !
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!====================================================================================================
 !
   Module Procedure S1
 !
@@ -216,7 +255,7 @@ Contains
 !
   End Procedure S1
 !
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!====================================================================================================
 !
   Module Procedure S2
 !
@@ -250,7 +289,7 @@ Contains
 !
   End Procedure S2
 !
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!====================================================================================================
 !
   Module Procedure PWG
 !
@@ -280,7 +319,7 @@ Contains
 !
   End Procedure PWG
 !
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!====================================================================================================
 !
   Module Procedure GA
 !
@@ -295,6 +334,121 @@ Contains
 !
   End Procedure GA
 !
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!====================================================================================================
+!
+  Module Procedure MC_1D
+!
+     Use iso_fortran_env, only : ou => output_unit
+     Use random_number_data_mod
+!
+     Integer(KIND=ikind)         :: i, cnt
+     Real(KIND=rkind)            :: sum_f, sum_f2, volume, f
+     Logical                     :: debug
+     Type ( Random_Number_Data ) :: RND
+!
+     If ( Present(debug_out) ) Then
+        debug = debug_out
+     Else
+        debug = .false.
+     End If
+!
+     sum_f  = 0.0_rkind
+     sum_f2 = 0.0_rkind
+     volume = ID%B - ID%A
+!
+     If ( debug ) Then
+        cnt = 0_ikind
+        Write (ou,*)
+        Write ( ou, '(a15,i10)', advance='no' ) adjustl('Samples: '), cnt
+        Flush ( ou )
+        Write ( ou, '(a1)', advance='no' ) achar(13)
+        Flush ( ou )
+     End If
+!
+     Do i = 1, ID%N
+!
+        f = Func ( ID%A + RND%RN() * ( ID%B - ID%A ) )
+        sum_f  = sum_f  + ( f   )
+        sum_f2 = sum_f2 + ( f*f )
+!
+        If ( debug ) Then
+           cnt = cnt + 1_ikind
+           If ( mod(cnt,10000_ikind) .eq. 0_ikind ) Then
+              Write ( ou, '(a15,i10)', advance='no' ) adjustl('Samples: '), cnt
+              Flush ( ou )
+              Write ( ou, '(a1)', advance='no' ) achar(13)
+              Flush ( ou )
+           End If
+        End If
+!
+     End Do
+!
+     ans        = volume * ( sum_f / real(ID%N) )
+     ID%Std_Err = volume * sqrt ( max ( 0.0_rkind, ( sum_f2 / real(ID%N) - ( sum_f / real(ID%N) )**2 ) / real(ID%N-1_ikind) ) )
+!
+  End Procedure MC_1D
+!
+!====================================================================================================
+!
+  Module Procedure MC_MD
+!
+     Use iso_fortran_env, only : ou => output_unit
+     Use random_number_data_mod
+!
+     Integer(KIND=ikind)                         :: i, j, cnt
+     Real(KIND=rkind)                            :: sum_f, sum_f2, volume, f
+     Real(KIND=rkind), Allocatable, Dimension(:) :: points
+     Logical                                     :: debug
+     Type ( Random_Number_Data )                 :: RND
+!
+     If ( Present(debug_out) ) Then
+        debug = debug_out
+     Else
+        debug = .false.
+     End If
+!
+     Allocate ( points        (ID%Dimen) )
+     sum_f  = 0.0_rkind
+     sum_f2 = 0.0_rkind
+     volume = product ( ID%B_MD - ID%A_MD )
+!
+     If ( debug ) Then
+        cnt = 0_ikind
+        Write (ou,*)
+        Write ( ou, '(a15,i10)', advance='no' ) adjustl('Samples: '), cnt
+        Flush ( ou )
+        Write ( ou, '(a1)', advance='no' ) achar(13)
+        Flush ( ou )
+     End If
+!
+     Do i = 1, ID%N
+!
+        Do j = 1, ID%Dimen
+           points(j) = ID%A_MD(j) + RND%RN() * ( ID%B_MD(j) - ID%A_MD(j) )
+        End Do
+        f = Func ( points )
+        sum_f  = sum_f  + ( f   )
+        sum_f2 = sum_f2 + ( f*f )
+!
+        If ( debug ) Then
+           cnt = cnt + 1_ikind
+           If ( mod(cnt,10000_ikind) .eq. 0_ikind ) Then
+              Write ( ou, '(a15,i10)', advance='no' ) adjustl('Samples: '), cnt
+              Flush ( ou )
+              Write ( ou, '(a1)', advance='no' ) achar(13)
+              Flush ( ou )
+           End If
+        End If
+!
+     End Do
+!
+     ans        = volume * ( sum_f / real(ID%N) )
+     ID%Std_Err = volume * sqrt ( max ( 0.0_rkind, ( sum_f2 / real(ID%N) - ( sum_f / real(ID%N) )**2 ) / real(ID%N-1_ikind) ) )
+!
+  End Procedure MC_MD
+!
+!====================================================================================================
+!
+!****************************************************************************************************
 !
 End Submodule integrate_smod

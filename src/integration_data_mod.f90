@@ -5,57 +5,100 @@ Module integration_data_mod
   Implicit None
 !
   Private
-  Public :: Integration_Data, Integration_Function
+  Public :: Integration_Data, Integration_Function_1D, Integration_Function_MD
+!
+!****************************************************************************************************
 !
   Type Integration_Data
+!
      Private
-     Integer(KIND=ikind), Public                 :: Rect_Left=1, Rect_Right=2, Trap=3, Hermit=4, Simpson1=5, Simpson2=6, PW_Gauss=7, Gauss=8
-     Integer(KIND=ikind), Public                 :: Method_F_First=1,                                                                Method_F_Last=8
-     Integer(KIND=ikind), Public                 :: Method_XY_First=1,                                       Method_XY_Last=6
-     Character(LEN=32),   Public, Dimension(1:8) :: CMethods = [ 'Rectangular (left bin boundary) ', &
-                                                                 'Rectangular (right bin boundary)', &
-                                                                 'Trapezoid                       ', &
-                                                                 'Cubic Hermit                    ', &
-                                                                 'Simpsons 1/3 Rule               ', &
-                                                                 'Simpsons 3/8 Rule               ', &
-                                                                 'Piece-Wise Gauss                ', &
-                                                                 'Gauss                           '  &
-                                                               ]
-     Integer(KIND=ikind)                         :: N, Method
-     Real(KIND=rkind)                            :: A, B
-     Real(KIND=rkind), Allocatable, Dimension(:) :: X, Y, XG, WG
-     Logical                                     :: Error, ABN_Set, Method_Set
+!
+     Integer(KIND=ikind)                           :: Rect_Left=1, Rect_Right=2, Trap=3, Hermit=4, Simpson1=5, Simpson2=6, PW_Gauss=7, Gauss=8, Monte_Carlo=9
+     Integer(KIND=ikind)                           :: Method_First=1,                                                                           Method_Last=9
+     Integer(KIND=ikind)                           :: Method_F_First=1,                                                        Method_F_Last=8
+     Integer(KIND=ikind)                           :: Method_XY_First=1,                                 Method_XY_Last=6
+!
+     Character(LEN=32),             Dimension(1:9) :: CMethods = [ 'Rectangular (left bin boundary) ', &
+                                                                   'Rectangular (right bin boundary)', &
+                                                                   'Trapezoid                       ', &
+                                                                   'Cubic Hermit                    ', &
+                                                                   'Simpsons 1/3 Rule               ', &
+                                                                   'Simpsons 3/8 Rule               ', &
+                                                                   'Piece-Wise Gauss                ', &
+                                                                   'Gauss                           ', &
+                                                                   'Monte Carlo                     '  &
+                                                                 ]
+!
+     Integer(KIND=ikind)                           :: N, Method, Dimen
+     Real(KIND=rkind)                              :: A, B, Std_Err
+     Real(KIND=rkind), Allocatable, Dimension(:)   :: X, Y, XG, WG, A_MD, B_MD
+!
+     Logical                                       :: Error, ABN_Set, Method_Set
+!
   Contains
-     Procedure, Private :: gauleg, RL, RR, TP, HT, S1, S2, PWG, GA
-     Procedure, Public  :: set_ABN
+!
+     Procedure, Private ::              Func_Integrate_1D, Func_Integrate_MD, XY_Integrate
+     Generic,   Public  :: Integrate => Func_Integrate_1D, Func_Integrate_MD, XY_Integrate
+!
+     Procedure, Private ::               set_ABN_1D, set_ABN_MD
+     Generic,   Public  :: set_ABN    => set_ABN_1D, set_ABN_MD
      Procedure, Public  :: set_Method
-     Procedure, Private ::              Func_Integrate, XY_Integrate
-     Generic,   Public  :: Integrate => Func_Integrate, XY_Integrate
+!
+     Procedure, Public  :: get_Rectangular_Left
+     Procedure, Public  :: get_Rectangular_Right
+     Procedure, Public  :: get_Trapezoid
+     Procedure, Public  :: get_Cubic_Hermit
+     Procedure, Public  :: get_Simpsons_one_third
+     Procedure, Public  :: get_Simpsons_three_eights
+     Procedure, Public  :: get_Piecewise_Gauss
+     Procedure, Public  :: get_Gauss
+     Procedure, Public  :: get_Monte_Carlo
+!
+     Procedure, Public  :: Convert_Method_2_Name
+!
+     Procedure, Private :: gauleg, RL, RR, TP, HT, S1, S2, PWG, GA, MC_1D, MC_MD
+!
   End Type Integration_Data
 !
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!****************************************************************************************************
 !
   Abstract Interface
-     Function Integration_Function ( X ) Result ( ans )
+     Function Integration_Function_1D ( X ) Result ( ans )
        Use kind_parameters_mod
        Implicit None
        Real(KIND=rkind), Intent(in) :: X
        Real(KIND=rkind)             :: ans
-     End Function Integration_Function
+     End Function Integration_Function_1D
   End Interface
 !
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+  Abstract Interface
+     Function Integration_Function_MD ( X ) Result ( ans )
+       Use kind_parameters_mod
+       Implicit None
+       Real(KIND=rkind), Dimension(:), Intent(in) :: X
+       Real(KIND=rkind)                           :: ans
+     End Function Integration_Function_MD
+  End Interface
+!
+!****************************************************************************************************
 !
   Interface
 !
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!****************************************************************************************************
 !
-     Module Subroutine set_ABN ( ID, A, B, N )
+     Module Subroutine set_ABN_1D ( ID, A, B, N )
        Implicit None
        Class ( Integration_Data ), Intent(inout) :: ID
        Real(KIND=rkind),           Intent(in)    :: A, B
        Integer(KIND=ikind),        Intent(in)    :: N
-     End Subroutine set_ABN
+     End Subroutine set_ABN_1D
+!
+     Module Subroutine set_ABN_MD ( ID, A, B, Samples )
+       Implicit None
+       Class ( Integration_Data ),     Intent(inout) :: ID
+       Real(KIND=rkind), Dimension(:), Intent(in)    :: A, B
+       Integer(KIND=ikind),            Intent(in)    :: Samples
+     End Subroutine set_ABN_MD
 !
      Module Subroutine set_Method ( ID, Method )
        Implicit None
@@ -63,14 +106,78 @@ Module integration_data_mod
        Integer(KIND=ikind),        Intent(in)    :: Method
      End Subroutine set_Method
 !
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!****************************************************************************************************
 !
-     Module Function Func_Integrate ( ID, Func ) Result ( ans )
+     Module Function get_Rectangular_Left ( ID ) Result ( method )
        Implicit None
-       Class ( Integration_Data ),   Intent(inout) :: ID
-       Procedure ( Integration_Function ), Pointer :: Func
-       Real(KIND=rkind)                            :: ans
-     End Function Func_Integrate
+       Class ( Integration_Data ), Intent(in) :: ID
+       Integer(KIND=ikind)                    :: method
+     End Function get_Rectangular_Left
+!
+     Module Function get_Rectangular_Right ( ID ) Result ( method )
+       Implicit None
+       Class ( Integration_Data ), Intent(in) :: ID
+       Integer(KIND=ikind)                    :: method
+     End Function get_Rectangular_Right
+!
+     Module Function get_Trapezoid ( ID ) Result ( method )
+       Implicit None
+       Class ( Integration_Data ), Intent(in) :: ID
+       Integer(KIND=ikind)                    :: method
+     End Function get_Trapezoid
+!
+     Module Function get_Cubic_Hermit ( ID ) Result ( method )
+       Implicit None
+       Class ( Integration_Data ), Intent(in) :: ID
+       Integer(KIND=ikind)                    :: method
+     End Function get_Cubic_Hermit
+!
+     Module Function get_Simpsons_One_Third ( ID ) Result ( method )
+       Implicit None
+       Class ( Integration_Data ), Intent(in) :: ID
+       Integer(KIND=ikind)                    :: method
+     End Function get_Simpsons_One_Third
+!
+     Module Function get_Simpsons_Three_Eights ( ID ) Result ( method )
+       Implicit None
+       Class ( Integration_Data ), Intent(in) :: ID
+       Integer(KIND=ikind)                    :: method
+     End Function get_Simpsons_Three_Eights
+!
+     Module Function get_Piecewise_Gauss ( ID ) Result ( method )
+       Implicit None
+       Class ( Integration_Data ), Intent(in) :: ID
+       Integer(KIND=ikind)                    :: method
+     End Function get_Piecewise_Gauss
+!
+     Module Function get_Gauss ( ID ) Result ( method )
+       Implicit None
+       Class ( Integration_Data ), Intent(in) :: ID
+       Integer(KIND=ikind)                    :: method
+     End Function get_Gauss
+!
+     Module Function get_Monte_Carlo ( ID ) Result ( method )
+       Implicit None
+       Class ( Integration_Data ), Intent(in) :: ID
+       Integer(KIND=ikind)                    :: method
+     End Function get_Monte_Carlo
+!
+!****************************************************************************************************
+!
+     Module Function Func_Integrate_1D ( ID, Func ) Result ( ans )
+       Implicit None
+       Class ( Integration_Data ),      Intent(inout) :: ID
+       Procedure ( Integration_Function_1D ), Pointer :: Func
+       Real(KIND=rkind)                               :: ans
+     End Function Func_Integrate_1D
+!
+     Module Function Func_Integrate_MD ( ID, Func, D ) Result ( ans )
+       Implicit None
+       Class ( Integration_Data ),      Intent(inout) :: ID
+       Procedure ( Integration_Function_MD ), Pointer :: Func
+       Integer(KIND=ikind),             Intent(in)    :: D
+       Real(KIND=rkind)                               :: ans
+     End Function Func_Integrate_MD
 !
      Module Function XY_Integrate ( ID, X, Y ) Result ( ans )
        Implicit None
@@ -79,14 +186,21 @@ Module integration_data_mod
        Real(KIND=rkind)                                           :: ans
      End Function XY_Integrate
 !
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!****************************************************************************************************
 !
      Module Subroutine gauleg ( ID )
        Implicit None
        Class ( Integration_Data ), Intent(inout) :: ID
      End Subroutine gauleg
 !
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+     Module Function Convert_Method_2_Name ( ID, method ) Result ( cmethod )
+       Implicit None
+       Class ( Integration_Data ), Intent(in) :: ID
+       Integer(KIND=ikind),        Intent(in) :: method
+       Character(LEN=32)                      :: cmethod
+     End Function Convert_Method_2_Name
+!
+!****************************************************************************************************
 !
      Module Function RL ( ID ) Result ( ans )
        Implicit None
@@ -94,15 +208,11 @@ Module integration_data_mod
        Real(KIND=rkind)                          :: ans
      End Function RL
 !
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!
      Module Function RR ( ID ) Result ( ans )
        Implicit None
        Class ( Integration_Data ), Intent(inout) :: ID
        Real(KIND=rkind)                          :: ans
      End Function RR
-!
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
      Module Function TP ( ID ) Result ( ans )
        Implicit None
@@ -110,15 +220,11 @@ Module integration_data_mod
        Real(KIND=rkind)                          :: ans
      End Function TP
 !
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!
      Module Function HT ( ID ) Result ( ans )
        Implicit None
        Class ( Integration_Data ), Intent(inout) :: ID
        Real(KIND=rkind)                          :: ans
      End Function HT
-!
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
      Module Function S1 ( ID ) Result ( ans )
        Implicit None
@@ -126,36 +232,46 @@ Module integration_data_mod
        Real(KIND=rkind)                          :: ans
      End Function S1
 !
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!
      Module Function S2 ( ID ) Result ( ans )
        Implicit None
        Class ( Integration_Data ), Intent(inout) :: ID
        Real(KIND=rkind)                          :: ans
      End Function S2
 !
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!
      Module Function PWG ( ID, Func ) Result ( ans )
        Implicit None
-       Class ( Integration_Data ),   Intent(inout) :: ID
-       Procedure ( Integration_Function ), Pointer :: Func
-       Real(KIND=rkind)                            :: ans
+       Class ( Integration_Data ),      Intent(inout) :: ID
+       Procedure ( Integration_Function_1D ), Pointer :: Func
+       Real(KIND=rkind)                               :: ans
      End Function PWG
-!
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
      Module Function GA ( ID, Func ) Result ( ans )
        Implicit None
-       Class ( Integration_Data ),   Intent(inout) :: ID
-       Procedure ( Integration_Function ), Pointer :: Func
-       Real(KIND=rkind)                            :: ans
+       Class ( Integration_Data ),      Intent(inout) :: ID
+       Procedure ( Integration_Function_1D ), Pointer :: Func
+       Real(KIND=rkind)                               :: ans
      End Function GA
 !
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+     Module Function MC_1D ( ID, Func, debug_out ) Result ( ans )
+       Implicit None
+       Class ( Integration_Data ),      Intent(inout) :: ID
+       Procedure ( Integration_Function_1D ), Pointer :: Func
+       Logical, Optional,               Intent(in)    :: debug_out
+       Real(KIND=rkind)                               :: ans
+     End Function MC_1D
+!
+     Module Function MC_MD ( ID, Func, debug_out ) Result ( ans )
+       Implicit None
+       Class ( Integration_Data ),      Intent(inout) :: ID
+       Procedure ( Integration_Function_MD ), Pointer :: Func
+       Logical, Optional,               Intent(in)    :: debug_out
+       Real(KIND=rkind)                               :: ans
+     End Function MC_MD
+!
+!****************************************************************************************************
 !
   End Interface
 !
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!****************************************************************************************************
 !
 End Module integration_data_mod

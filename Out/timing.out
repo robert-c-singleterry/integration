@@ -1,19 +1,21 @@
-Rectangular (left bin boundary)  Function with N=100002 tol= 1.0E-05  Mean Time =  1.6236650E-03 secs  tolerance =  3.1830723E-06
-Rectangular (left bin boundary)  XY_Data  with N=100002 tol= 1.0E-05  Mean Time =  1.2168880E-03 secs  tolerance =  3.1830723E-06
-Rectangular (right bin boundary) Function with N=100002 tol= 1.0E-05  Mean Time =  1.6313640E-03 secs  tolerance =  3.1830617E-06
-Rectangular (right bin boundary) XY_Data  with N=100002 tol= 1.0E-05  Mean Time =  1.2341570E-03 secs  tolerance =  3.1830617E-06
-Trapezoid                        Function with N=100002 tol= 1.0E-11  Mean Time =  1.6365580E-03 secs  tolerance =  5.3030448E-12
-Trapezoid                        XY_Data  with N=100002 tol= 1.0E-11  Mean Time =  1.2390210E-03 secs  tolerance =  5.3088405E-12
-Cubic Hermit                     Function with N=100002 tol= 1.0E-13  Mean Time =  3.2432880E-03 secs  tolerance =  2.5444437E-15
-Cubic Hermit                     XY_Data  with N=100002 tol= 1.0E-13  Mean Time =  2.8355270E-03 secs  tolerance =  1.1591355E-14
-Simpsons 1/3 Rule                Function with N=100002 tol= 1.0E-05  Mean Time =  1.7167670E-03 secs  tolerance =  2.1220553E-06
-Simpsons 1/3 Rule                XY_Data  with N=100002 tol= 1.0E-05  Mean Time =  1.3127680E-03 secs  tolerance =  2.1220553E-06
-Simpsons 3/8 Rule                Function with N=100002 tol= 1.0E-06  Mean Time =  1.7447080E-03 secs  tolerance =  7.9577472E-07
-Simpsons 3/8 Rule                XY_Data  with N=100002 tol= 1.0E-06  Mean Time =  1.3329770E-03 secs  tolerance =  7.9577472E-07
-Piece-Wise Gauss                 Function with N=000002 tol= 1.0E-13  Mean Time =  2.8400000E-07 secs  tolerance =  6.2056156E-14
-Gauss                            Function with N=000010 tol= 1.0E-13  Mean Time =  1.9640000E-06 secs  tolerance =  7.1951215E-14
-Piece-Wise Gauss                 Function with N=000031 tol= 1.0E-13  Mean Time =  1.2020000E-06 secs  tolerance =  1.8093822E-14
-Gauss                            Function with N=000031 tol= 1.0E-13  Mean Time =  1.4177000E-05 secs  tolerance =  1.0601849E-14
-******************** WINNER
-Piece-Wise Gauss                 Function with N=000002 tol= 1.0E-13  Mean Time =  2.8400000E-07 secs  tolerance =  6.2056156E-14
-******************** WINNER
+Rectangular (left bin boundary)  Function with N=00100002 tol= 1.0E-05  Mean Time =  1.5093910E-03 secs  tolerance =  3.1830723E-06
+Rectangular (left bin boundary)  XY_Data  with N=00100002 tol= 1.0E-05  Mean Time =  6.2668300E-04 secs  tolerance =  3.1830723E-06
+Rectangular (right bin boundary) Function with N=00100002 tol= 1.0E-05  Mean Time =  1.4834900E-03 secs  tolerance =  3.1830617E-06
+Rectangular (right bin boundary) XY_Data  with N=00100002 tol= 1.0E-05  Mean Time =  6.0517600E-04 secs  tolerance =  3.1830617E-06
+Trapezoid                        Function with N=00100002 tol= 1.0E-11  Mean Time =  1.6781720E-03 secs  tolerance =  5.2941393E-12
+Trapezoid                        XY_Data  with N=00100002 tol= 1.0E-11  Mean Time =  7.9194300E-04 secs  tolerance =  5.2941393E-12
+Cubic Hermit                     Function with N=00100002 tol= 1.0E-14  Mean Time =  3.0895190E-03 secs  tolerance =  2.5444437E-15
+Cubic Hermit                     XY_Data  with N=00100002 tol= 1.0E-14  Mean Time =  2.0670390E-03 secs  tolerance =  2.5444437E-15
+Simpsons 1/3 Rule                Function with N=00100002 tol= 1.0E-05  Mean Time =  1.3906990E-03 secs  tolerance =  2.1220553E-06
+Simpsons 1/3 Rule                XY_Data  with N=00100002 tol= 1.0E-05  Mean Time =  5.0138200E-04 secs  tolerance =  2.1220553E-06
+Simpsons 3/8 Rule                Function with N=00100002 tol= 1.0E-06  Mean Time =  1.4062060E-03 secs  tolerance =  7.9577472E-07
+Simpsons 3/8 Rule                XY_Data  with N=00100002 tol= 1.0E-06  Mean Time =  5.0266800E-04 secs  tolerance =  7.9577472E-07
+Piece-Wise Gauss                 Function with N=00000002 tol= 1.0E-13  Mean Time =  1.6200000E-07 secs  tolerance =  6.2197514E-14
+Gauss                            Function with N=00000010 tol= 1.0E-13  Mean Time =  2.0980000E-06 secs  tolerance =  7.1809857E-14
+Piece-Wise Gauss                 Function with N=00000031 tol= 1.0E-13  Mean Time =  1.2680000E-06 secs  tolerance =  1.6538884E-14
+Gauss                            Function with N=00000031 tol= 1.0E-13  Mean Time =  1.4798000E-05 secs  tolerance =  1.0319133E-14
+Monte Carlo                      Function with N=01000000 tol= 1.0E-03  Mean Time =  3.0992713E-02 secs  tolerance =  1.0254320E-04
+Monte Carlo                      Function with N=01000000 tol= 1.0E-02  Mean Time =  7.0860026E-02 secs  tolerance =  3.8693777E-03
+Monte Carlo                      Function with N=01000000 tol= 1.0E-03  Mean Time =  2.1326214E-01 secs  tolerance =  1.6558852E-04
+******************** SPEED WINNER
+Piece-Wise Gauss                 Function with N=00000002 tol= 1.0E-13  Mean Time =  1.6200000E-07 secs  tolerance =  6.2197514E-14
