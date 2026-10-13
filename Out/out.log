@@ -21,18 +21,18 @@ Tested for incorrect method Input Method (   0) must be between    1 and    9
 Starting Integration Methods with 1000 iterations for timing
 **************************************************************
 
-Rectangular Left                 Using Function,   mean =  1.509E-03 secs  w/tol =  3.183E-06   Using Table Data, mean =  6.267E-04 secs  w/tol =  3.183E-06
-Rectangular Right                Using Function,   mean =  1.483E-03 secs  w/tol =  3.183E-06   Using Table Data, mean =  6.052E-04 secs  w/tol =  3.183E-06
-Trapezoidal                      Using Function,   mean =  1.678E-03 secs  w/tol =  5.294E-12   Using Table Data, mean =  7.919E-04 secs  w/tol =  5.294E-12
-Cubic Hermit                     Using Function,   mean =  3.090E-03 secs  w/tol =  2.544E-15   Using Table Data, mean =  2.067E-03 secs  w/tol =  2.544E-15
-1/3 Simpsons Rule                Using Function,   mean =  1.391E-03 secs  w/tol =  2.122E-06   Using Table Data, mean =  5.014E-04 secs  w/tol =  2.122E-06
-3/8 Simpsons Rule                Using Function,   mean =  1.406E-03 secs  w/tol =  7.958E-07   Using Table Data, mean =  5.027E-04 secs  w/tol =  7.958E-07
-3/8 Simpsons Rule                Using Function,   mean =  1.620E-07 secs  w/tol =  6.220E-14
-3/8 Simpsons Rule                Using Function,   mean =  2.098E-06 secs  w/tol =  7.181E-14
-Piecewise Gaussian with N=31     Using Function,   mean =  1.268E-06 secs  w/tol =  1.654E-14
-Gaussian with N=31               Using Function,   mean =  1.480E-05 secs  w/tol =  1.032E-14
-1D Monte Carlo                   Using Function,   mean =  3.099E-02 secs  w/tol =  1.025E-04
-2D Monte Carlo                   Using Function,   mean =  7.086E-02 secs  w/tol =  3.869E-03
-6D Monte Carlo                   Using Function,   mean =  2.133E-01 secs  w/tol =  1.656E-04
+Rectangular Left                 Using Function,   mean =  9.373E-04 secs  w/tol =  3.183E-06   Using Table Data, mean =  3.720E-04 secs  w/tol =  3.183E-06
+Rectangular Right                Using Function,   mean =  9.494E-04 secs  w/tol =  3.183E-06   Using Table Data, mean =  3.793E-04 secs  w/tol =  3.183E-06
+Trapezoidal                      Using Function,   mean =  1.034E-03 secs  w/tol =  5.294E-12   Using Table Data, mean =  4.635E-04 secs  w/tol =  5.294E-12
+Cubic Hermit                     Using Function,   mean =  2.285E-03 secs  w/tol =  2.544E-15   Using Table Data, mean =  1.730E-03 secs  w/tol =  2.544E-15
+1/3 Simpsons Rule                Using Function,   mean =  7.930E-04 secs  w/tol =  2.122E-06   Using Table Data, mean =  2.315E-04 secs  w/tol =  2.122E-06
+3/8 Simpsons Rule                Using Function,   mean =  7.955E-04 secs  w/tol =  7.958E-07   Using Table Data, mean =  2.270E-04 secs  w/tol =  7.958E-07
+3/8 Simpsons Rule                Using Function,   mean =  6.600E-08 secs  w/tol =  6.220E-14
+3/8 Simpsons Rule                Using Function,   mean =  1.223E-06 secs  w/tol =  7.181E-14
+Piecewise Gaussian with N=31     Using Function,   mean =  1.122E-06 secs  w/tol =  1.654E-14
+Gaussian with N=31               Using Function,   mean =  9.191E-06 secs  w/tol =  1.032E-14
+1D Monte Carlo                   Using Function,   mean =  2.734E-02 secs  w/tol =  1.025E-04
+2D Monte Carlo                   Using Function,   mean =  5.404E-02 secs  w/tol =  3.869E-03
+6D Monte Carlo                   Using Function,   mean =  1.689E-01 secs  w/tol =  1.656E-04
 
 Test passed.

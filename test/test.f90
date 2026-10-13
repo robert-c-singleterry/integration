@@ -553,6 +553,11 @@ Contains
        bmeth = ID%Convert_Method_2_Name(mymode) // ' ' // cNtol
     End If
 !
+    If ( Allocated ( X_IN    ) ) Deallocate ( X_IN    )
+    If ( Allocated ( Y_IN    ) ) Deallocate ( Y_IN    )
+    If ( Allocated ( A_MD_IN ) ) Deallocate ( A_MD_IN )
+    If ( Allocated ( B_MD_IN ) ) Deallocate ( B_MD_IN )
+!
 1   Format ( a, 1x, a, :, 2x, 'Mean Time = ', 1pe14.7, ' secs  tolerance = ', 1pe14.7 )
 !
   End Subroutine IF_Test

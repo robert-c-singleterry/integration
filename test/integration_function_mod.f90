@@ -15,15 +15,17 @@ Module integration_function_mod
        Real(KIND=rkind)             :: ans
      End Function Pi_Func
 !
-     Module Function M2_Func ( x ) Result ( ans )
+     Module Function M2_Func ( x, D ) Result ( ans )
        Implicit None
-       Real(KIND=rkind), Dimension(:), Intent(in) :: x
+       Integer(KIND=ikind),            Intent(in) :: D
+       Real(KIND=rkind), Dimension(D), Intent(in) :: x
        Real(KIND=rkind)                           :: ans
      End Function M2_Func
 !
-     Module Function M6_Func ( x ) Result ( ans )
+     Module Function M6_Func ( x, D ) Result ( ans )
        Implicit None
-       Real(KIND=rkind), Dimension(:), Intent(in) :: x
+       Integer(KIND=ikind),            Intent(in) :: D
+       Real(KIND=rkind), Dimension(D), Intent(in) :: x
        Real(KIND=rkind)                           :: ans
      End Function M6_Func
 !

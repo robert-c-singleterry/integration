@@ -74,7 +74,7 @@ Contains
 !
   Module Procedure Func_Integrate_MD
 !
-     Integer(KIND=ikind)           :: i
+     Integer(KIND=ikind) :: i
 !
      If ( ID%Method_Set  .and.  ID%ABN_Set ) Then
 !
@@ -396,7 +396,7 @@ Contains
      Use random_number_data_mod
 !
      Integer(KIND=ikind)                         :: i, j, cnt
-     Real(KIND=rkind)                            :: sum_f, sum_f2, volume, f
+     Real(KIND=rkind)                            :: sum_f, sum_f2, volume, f, r
      Real(KIND=rkind), Allocatable, Dimension(:) :: points
      Logical                                     :: debug
      Type ( Random_Number_Data )                 :: RND
@@ -407,7 +407,7 @@ Contains
         debug = .false.
      End If
 !
-     Allocate ( points        (ID%Dimen) )
+     Allocate ( points (ID%Dimen) )
      sum_f  = 0.0_rkind
      sum_f2 = 0.0_rkind
      volume = product ( ID%B_MD - ID%A_MD )
@@ -424,9 +424,10 @@ Contains
      Do i = 1, ID%N
 !
         Do j = 1, ID%Dimen
-           points(j) = ID%A_MD(j) + RND%RN() * ( ID%B_MD(j) - ID%A_MD(j) )
+           r = RND%RN()
+           points(j) = ID%A_MD(j) + r * ( ID%B_MD(j) - ID%A_MD(j) )
         End Do
-        f = Func ( points )
+        f = Func ( points, ID%Dimen )
         sum_f  = sum_f  + ( f   )
         sum_f2 = sum_f2 + ( f*f )
 !
@@ -445,10 +446,10 @@ Contains
      ans        = volume * ( sum_f / real(ID%N) )
      ID%Std_Err = volume * sqrt ( max ( 0.0_rkind, ( sum_f2 / real(ID%N) - ( sum_f / real(ID%N) )**2 ) / real(ID%N-1_ikind) ) )
 !
+     Deallocate ( points )
+!
   End Procedure MC_MD
 !
 !====================================================================================================
-!
-!****************************************************************************************************
 !
 End Submodule integrate_smod

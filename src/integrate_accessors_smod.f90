@@ -46,6 +46,8 @@ Contains
            ID%Error = .true.
         End If
 !
+        ID%Dimen = 1_ikind
+!
         ID%N = N
         If ( ID%N .le. 1_ikind ) Then
            Write (*,'(a)') 'set_ABN_1D: N <= 1'

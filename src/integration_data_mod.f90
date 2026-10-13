@@ -69,13 +69,12 @@ Module integration_data_mod
        Real(KIND=rkind), Intent(in) :: X
        Real(KIND=rkind)             :: ans
      End Function Integration_Function_1D
-  End Interface
 !
-  Abstract Interface
-     Function Integration_Function_MD ( X ) Result ( ans )
+     Function Integration_Function_MD ( X, D ) Result ( ans )
        Use kind_parameters_mod
        Implicit None
-       Real(KIND=rkind), Dimension(:), Intent(in) :: X
+       Integer(KIND=ikind),            Intent(in) :: D
+       Real(KIND=rkind), Dimension(D), Intent(in) :: X
        Real(KIND=rkind)                           :: ans
      End Function Integration_Function_MD
   End Interface
