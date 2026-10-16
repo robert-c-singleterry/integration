@@ -44,6 +44,10 @@ Module integration_data_mod
      Generic,   Public  :: set_ABN    => set_ABN_1D, set_ABN_MD
      Procedure, Public  :: set_Method
 !
+     Procedure, Public  :: get_First_Method,          get_Last_Method
+     Procedure, Public  :: get_First_Table_Method,    get_Last_Table_Method
+     Procedure, Public  :: get_First_Function_Method, get_Last_Function_Method
+!
      Procedure, Public  :: get_Rectangular_Left
      Procedure, Public  :: get_Rectangular_Right
      Procedure, Public  :: get_Trapezoid
@@ -104,6 +108,44 @@ Module integration_data_mod
        Class ( Integration_Data ), Intent(inout) :: ID
        Integer(KIND=ikind),        Intent(in)    :: Method
      End Subroutine set_Method
+!
+!****************************************************************************************************
+!
+     Module Function get_First_Method ( ID ) Result ( method )
+       Implicit None
+       Class ( Integration_Data ), Intent(in) :: ID
+       Integer(KIND=ikind)                    :: method
+     End Function get_First_Method
+!
+     Module Function get_Last_Method ( ID ) Result ( method )
+       Implicit None
+       Class ( Integration_Data ), Intent(in) :: ID
+       Integer(KIND=ikind)                    :: method
+     End Function get_Last_Method
+!
+     Module Function get_First_Table_Method ( ID ) Result ( method )
+       Implicit None
+       Class ( Integration_Data ), Intent(in) :: ID
+       Integer(KIND=ikind)                    :: method
+     End Function get_First_Table_Method
+!
+     Module Function get_Last_Table_Method ( ID ) Result ( method )
+       Implicit None
+       Class ( Integration_Data ), Intent(in) :: ID
+       Integer(KIND=ikind)                    :: method
+     End Function get_Last_Table_Method
+!
+     Module Function get_First_Function_Method ( ID ) Result ( method )
+       Implicit None
+       Class ( Integration_Data ), Intent(in) :: ID
+       Integer(KIND=ikind)                    :: method
+     End Function get_First_Function_Method
+!
+     Module Function get_Last_Function_Method ( ID ) Result ( method )
+       Implicit None
+       Class ( Integration_Data ), Intent(in) :: ID
+       Integer(KIND=ikind)                    :: method
+     End Function get_Last_Function_Method
 !
 !****************************************************************************************************
 !

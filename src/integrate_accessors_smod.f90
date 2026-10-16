@@ -121,6 +121,32 @@ Contains
 !
 !****************************************************************************************************
 !
+  Module Procedure get_First_Method
+     method = ID%Method_First
+  End    Procedure get_First_Method
+!
+  Module Procedure get_Last_Method
+     method = ID%Method_Last
+  End    Procedure get_Last_Method
+!
+  Module Procedure get_First_Table_Method
+     method = ID%Method_XY_First
+  End    Procedure get_First_Table_Method
+!
+  Module Procedure get_Last_Table_Method
+     method = ID%Method_XY_Last
+  End    Procedure get_Last_Table_Method
+!
+  Module Procedure get_First_Function_Method
+     method = ID%Method_F_First
+  End    Procedure get_First_Function_Method
+!
+  Module Procedure get_Last_Function_Method
+     method = ID%Method_F_Last
+  End    Procedure get_Last_Function_Method
+!
+!****************************************************************************************************
+!
   Module Procedure get_Rectangular_Left
      method = ID%Rect_Left
   End    Procedure get_Rectangular_Left
