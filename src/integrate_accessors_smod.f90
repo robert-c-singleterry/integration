@@ -185,4 +185,18 @@ Contains
 !
 !****************************************************************************************************
 !
+  Module Procedure get_Romberg_Converged
+     ans = ID%Romberg_Converged
+  End    Procedure get_Romberg_Converged
+!
+  Module Procedure get_Romberg_Tolerance
+     ans = ID%Romberg_Tolerance
+  End    Procedure get_Romberg_Tolerance
+!
+  Module Procedure get_Romberg_N
+     ans = ID%N
+  End    Procedure get_Romberg_N
+!
+!****************************************************************************************************
+!
 End Submodule integrate_accessors_smod

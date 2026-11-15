@@ -53,7 +53,7 @@ Program test
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
   Write ( ou, '(/,a)' ) '**************************************************************'
-  Write ( ou, '(a)' ) 'Setting values:'
+  Write ( ou, '(a)' ) 'Setting values and checking:'
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Set initial parameters for integration
@@ -82,7 +82,7 @@ Program test
 !
   Allocate ( X(N) )
   Do i = 1, N
-     X(i) = A + dble(i-1) * ( B - A ) / dble(N-1)
+     X(i) = A + Real(i-1,rkind) * ( B - A ) / Real(N-1,rkind)
   End Do
   If ( absolute ( A, X(1), tol14 ) ) Error Stop "A not equal to X(1) to 1.0e-14 with N=100,002"
   If ( absolute ( B, X(N), tol14 ) ) Error Stop "B not equal to X(N) to 1.0e-14 with N=100,002"
@@ -165,16 +165,16 @@ Program test
 ! Write to user
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  Write ( ou, '(/,a  )' ) '**************************************************************'
-  Write ( ou, '(  a  )' ) 'Starting Integration Methods with 1000 iterations for timing'
-  Write ( ou, '(  a,/)' ) '**************************************************************'
+  Write ( ou, '(/,a  )' ) '*************************************************************************************'
+  Write ( ou, '(  a  )' ) 'Starting Integration Methods with 1000 iterations for timing (see mean and tolerance)'
+  Write ( ou, '(  a,/)' ) '*************************************************************************************'
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Rectangle Left
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
   string = adjustl('Rectangular Left')
-  Write ( ou, '(a30)', advance='no' ) string
+  Write ( ou, '(a60)', advance='no' ) string
   Flush(ou)
   mymode = ID%get_Rectangular_Left()
   tol    = tol05
@@ -191,7 +191,7 @@ Program test
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
   string = adjustl('Rectangular Right')
-  Write ( ou, '(a30)', advance='no' ) string
+  Write ( ou, '(a60)', advance='no' ) string
   Flush(ou)
   mymode = ID%get_Rectangular_Right()
   tol    = tol05
@@ -208,7 +208,7 @@ Program test
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
   string = adjustl('Trapezoidal')
-  Write ( ou, '(a30)', advance='no' ) string
+  Write ( ou, '(a60)', advance='no' ) string
   Flush(ou)
   mymode = ID%get_Trapezoid()
   tol    = tol11
@@ -225,7 +225,7 @@ Program test
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
   string = adjustl('Cubic Hermit')
-  Write ( ou, '(a30)', advance='no' ) string
+  Write ( ou, '(a60)', advance='no' ) string
   Flush(ou)
   mymode = ID%get_Cubic_Hermit()
   tol    = tol14
@@ -243,7 +243,7 @@ Program test
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
   string = adjustl('1/3 Simpsons Rule')
-  Write ( ou, '(a30)', advance='no' ) string
+  Write ( ou, '(a60)', advance='no' ) string
   Flush(ou)
   mymode = ID%get_Simpsons_One_Third()
   tol    = tol05
@@ -261,7 +261,7 @@ Program test
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
   string = adjustl('3/8 Simpsons Rule')
-  Write ( ou, '(a30)', advance='no' ) string
+  Write ( ou, '(a60)', advance='no' ) string
   Flush(ou)
   mymode = ID%get_Simpsons_three_eights()
   tol    = tol06
@@ -278,8 +278,8 @@ Program test
 !   N = 2
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  string = adjustl('3/8 Simpsons Rule')
-  Write ( ou, '(a30)', advance='no' ) string
+  string = adjustl('Piecewise (5-point/quadrature) Gaussian (N=2)')
+  Write ( ou, '(a60)', advance='no' ) string
   Flush(ou)
   mymode = ID%get_Piecewise_Gauss()
   tol    = tol13
@@ -290,11 +290,11 @@ Program test
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Gaussian
-!   N = 8 (matches ther tol for PW_Gauss above)
+!   N = 8 (matches the tol for PW_Gauss above)
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  string = adjustl('3/8 Simpsons Rule')
-  Write ( ou, '(a30)', advance='no' ) string
+  string = adjustl('Gaussian (N=8)')
+  Write ( ou, '(a60)', advance='no' ) string
   Flush(ou)
   mymode = ID%get_Gauss()
   tol    = tol13
@@ -308,8 +308,8 @@ Program test
 !   N = 31
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  string = adjustl('Piecewise Gaussian with N=31')
-  Write ( ou, '(a30)', advance='no' ) string
+  string = adjustl('Piecewise (5-point/quadrature) Gaussian (N=31)')
+  Write ( ou, '(/,a60)', advance='no' ) string
   Flush(ou)
   mymode = ID%get_Piecewise_Gauss()
   tol    = tol13
@@ -323,8 +323,8 @@ Program test
 !   N = 31 (matches ther tol for PW_Gauss above)
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  string = adjustl('Gaussian with N=31')
-  Write ( ou, '(a30)', advance='no' ) string
+  string = adjustl('Gaussian (N=31)')
+  Write ( ou, '(a60)', advance='no' ) string
   Flush(ou)
   mymode = ID%get_Gauss()
   tol    = tol13
@@ -334,11 +334,112 @@ Program test
   Write ( ou, * )
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Romberg Rectangle Left
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  string = adjustl('Romberg Rectangular Left')
+  Write ( ou, '(/,a60)', advance='no' ) string
+  Flush(ou)
+  mymode = ID%get_Rectangular_Left()
+  tol    = tol05
+  N      = 2_ikind
+  Call IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, N=N, A=A, B=B, R=.true. )
+  Write ( ou, '(3x,a,2(a,1pe10.3))', advance='no' ) 'Using Function,   ', 'mean = ', mean, ' secs  w/tol = ', etol
+  Write ( ou, * )
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Romberg Rectangle Right
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  string = adjustl('Romberg Rectangular Right')
+  Write ( ou, '(a60)', advance='no' ) string
+  Flush(ou)
+  mymode = ID%get_Rectangular_Right()
+  tol    = tol05
+  N      = 2_ikind
+  Call IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, N=N, A=A, B=B, R=.true. )
+  Write ( ou, '(3x,a,2(a,1pe10.3))', advance='no' ) 'Using Function,   ', 'mean = ', mean, ' secs  w/tol = ', etol
+  Write ( ou, * )
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Romberg Trapezoidal
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  string = adjustl('Romberg Trapezoidal')
+  Write ( ou, '(a60)', advance='no' ) string
+  Flush(ou)
+  mymode = ID%get_Trapezoid()
+  tol    = tol11
+  N      = 2_ikind
+  Call IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, N=N, A=A, B=B, R=.true. )
+  Write ( ou, '(3x,a,2(a,1pe10.3))', advance='no' ) 'Using Function,   ', 'mean = ', mean, ' secs  w/tol = ', etol
+  Write ( ou, * )
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Romberg Cubic Hermit
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  string = adjustl('Romberg Cubic Hermit')
+  Write ( ou, '(a60)', advance='no' ) string
+  Flush(ou)
+  mymode = ID%get_Cubic_Hermit()
+  tol    = tol14
+  N      = 2_ikind
+  Call IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, N=N, A=A, B=B, R=.true. )
+  Write ( ou, '(3x,a,2(a,1pe10.3))', advance='no' ) 'Using Function,   ', 'mean = ', mean, ' secs  w/tol = ', etol
+  Write ( ou, * )
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Romberg 1/3 Simpson's Rule
+!   N needs to be a multiple of 2
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  string = adjustl('Romberg 1/3 Simpsons Rule')
+  Write ( ou, '(a60)', advance='no' ) string
+  Flush(ou)
+  mymode = ID%get_Simpsons_One_Third()
+  tol    = tol05
+  N      = 2_ikind
+  Call IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, N=N, A=A, B=B, R=.true. )
+  Write ( ou, '(3x,a,2(a,1pe10.3))', advance='no' ) 'Using Function,   ', 'mean = ', mean, ' secs  w/tol = ', etol
+  Write ( ou, * )
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Romberg Piece-wise Gaussian
+!   N = 2
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  string = adjustl('Romberg Piecewise (5-point/quadrature) Gaussian (N=2)')
+  Write ( ou, '(a60)', advance='no' ) string
+  Flush(ou)
+  mymode = ID%get_Piecewise_Gauss()
+  tol    = tol13
+  N      = 2_ikind
+  Call IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, N=N, A=A, B=B, R=.true. )
+  Write ( ou, '(3x,a,2(a,1pe10.3))', advance='no' ) 'Using Function,   ', 'mean = ', mean, ' secs  w/tol = ', etol
+  Write ( ou, * )
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Romberg Gaussian
+!   N = 8 (matches the tol for PW_Gauss above)
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  string = adjustl('Romberg Gaussian (N=8)')
+  Write ( ou, '(a60)', advance='no' ) string
+  Flush(ou)
+  mymode = ID%get_Gauss()
+  tol    = tol13
+  N      = 2_ikind
+  Call IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, N=N, A=A, B=B, R=.true. )
+  Write ( ou, '(3x,a,2(a,1pe10.3))', advance='no' ) 'Using Function,   ', 'mean = ', mean, ' secs  w/tol = ', etol
+  Write ( ou, * )
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Monte Carlo for Pi
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
   string = adjustl('1D Monte Carlo')
-  Write ( ou, '(a30)', advance='no' ) string
+  Write ( ou, '(/,a60)', advance='no' ) string
   Flush(ou)
   mymode = ID%get_Monte_Carlo()
   tol    = tol03
@@ -352,7 +453,7 @@ Program test
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
   string = adjustl('2D Monte Carlo')
-  Write ( ou, '(a30)', advance='no' ) string
+  Write ( ou, '(a60)', advance='no' ) string
   Flush(ou)
   mymode = ID%get_Monte_Carlo()
   tol    = tol02
@@ -366,7 +467,7 @@ Program test
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
   string = adjustl('6D Monte Carlo')
-  Write ( ou, '(a30)', advance='no' ) string
+  Write ( ou, '(a60)', advance='no' ) string
   Flush(ou)
   mymode = ID%get_Monte_Carlo()
   tol    = tol03
@@ -408,7 +509,7 @@ Contains
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  Subroutine IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, D, N, A, B, A_MD, B_MD, X, Y )
+  Subroutine IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, D, N, A, B, R, A_MD, B_MD, X, Y )
 !
     Use kind_parameters_mod
     Use timing_data_mod
@@ -435,8 +536,9 @@ Contains
     Integer(KIND=ikind)                                      :: i, N_IN, D_IN
     Real(KIND=rkind)                                         :: apx, A_IN, B_IN
     Real(KIND=rkind), Allocatable, Dimension(:)              :: X_IN, Y_IN, A_MD_IN, B_MD_IN
-    Character(LEN=64)                                        :: ctol, cN, CNtol
-    Logical                                                  :: F, MD
+    Character(LEN=64)                                        :: ctol, cN, CNtol, string
+    Logical                                                  :: F, MD, Romberg
+    Logical, Optional                                        :: R
 !
     Procedure ( Integration_Function_1D ), Pointer           :: F1=>null()
     Procedure ( Integration_Function_MD ), Pointer           :: F2=>null()
@@ -470,6 +572,11 @@ Contains
           B_IN = B
           Call ID%set_ABN ( A_IN, B_IN, N_IN )
           MD = .false.
+          If ( Present(R) ) Then
+             Romberg = .true.
+          Else
+             Romberg = .false.
+          End If
        End If
        F = .true.
     End If
@@ -487,8 +594,16 @@ Contains
                 If ( apx .eq. -HUGE(1.0_rkind) ) Exit
              End If
           Else
-             apx = ID%Integrate ( F1 )
-             If ( apx .eq. -HUGE(1.0_rkind) ) Exit
+             If ( Romberg ) Then
+                apx = ID%Integrate ( F1, tol )
+                If ( .not. ID%get_Romberg_Converged() ) Then
+                   Write (*,'(3a,i7)') 'Richardson Extrapolation for ', trim(ID%Convert_Method_2_Name(mymode)), ' FAILED for iteration ', iter
+                   Exit
+                End If
+             Else
+                apx = ID%Integrate ( F1 )
+                If ( apx .eq. -HUGE(1.0_rkind) ) Exit
+             End If
           End If
        Else
           apx = ID%Integrate ( X_IN, Y_IN )
@@ -497,12 +612,24 @@ Contains
     End Do
     Call TD%Time ( )
 !
-    If ( F ) Then
-       Write ( cN, '(i8.8)' ) N
+    If ( D_IN .eq. 2_ikind ) Then
+       etol = abs(apx-dd)/abs(dd)
+    Else If ( D_IN .eq. 6_ikind ) Then
+       etol = abs(apx-d6)/abs(d6)
     Else
-       Write ( cN, '(i8.8)' ) Size(X)
+       etol = abs(apx-pi)/abs(pi)
     End If
-    Write ( ctol, '(1pe8.1)' ) tol
+!
+    If ( F ) Then
+       If ( Romberg ) Then
+          Write ( cN, '(i15.15)' ) ID%get_Romberg_N()
+       Else
+          Write ( cN, '(i15.15)' ) N_IN
+       End If
+    Else
+       Write ( cN, '(i15.15)' ) Size(X)
+    End If
+    Write ( ctol, '(1pe10.3)' ) etol
     If ( F ) Then
        cNtol = 'Function with N=' // trim(cN) // ' tol=' // trim(ctol)
     Else
@@ -535,22 +662,24 @@ Contains
        End If
     End If
 !
-    mean = TD%Delta_Time(2,1) / real(iter)
+    mean = TD%Delta_Time(2,1) / real(iter,rkind)
 !
-    If ( D_IN .eq. 2_ikind ) Then
-       etol = abs(apx-dd)/abs(dd)
-    Else If ( D_IN .eq. 6_ikind ) Then
-       etol = abs(apx-d6)/abs(d6)
+    If ( Romberg ) Then
+       string = adjustl ( 'Romberg ' // ID%Convert_Method_2_Name(mymode) )
+       If ( tol .gt. 0.0_rkind ) Write ( unit=LU, fmt=1 ) string, trim(cNtol), mean, ID%get_Romberg_Tolerance()
     Else
-       etol = abs(apx-pi)/abs(pi)
+       string = adjustl ( ID%Convert_Method_2_Name(mymode) )
+       If ( tol .gt. 0.0_rkind ) Write ( unit=LU, fmt=1 ) string, trim(cNtol), mean, etol
     End If
-!
-    If ( tol .gt. 0.0_rkind ) Write ( unit=LU, fmt=1 ) ID%Convert_Method_2_Name(mymode), trim(cNtol), mean, etol
 !
     If ( bmean .gt. mean  .and.  tol .gt. 0.0_rkind ) Then
        bmean = mean
        btol  = etol
-       bmeth = ID%Convert_Method_2_Name(mymode) // ' ' // cNtol
+       If ( Romberg ) Then
+          bmeth = 'Romberg ' // ID%Convert_Method_2_Name(mymode) // ' ' // cNtol
+       Else
+          bmeth = ID%Convert_Method_2_Name(mymode) // ' ' // cNtol
+       End If
     End If
 !
     If ( Allocated ( X_IN    ) ) Deallocate ( X_IN    )
@@ -558,7 +687,7 @@ Contains
     If ( Allocated ( A_MD_IN ) ) Deallocate ( A_MD_IN )
     If ( Allocated ( B_MD_IN ) ) Deallocate ( B_MD_IN )
 !
-1   Format ( a, 1x, a, :, 2x, 'Mean Time = ', 1pe14.7, ' secs  tolerance = ', 1pe14.7 )
+1   Format ( a60, 1x, a, :, 2x, 'Mean Time = ', 1pe14.7, ' secs  tolerance = ', 1pe14.7 )
 !
   End Subroutine IF_Test
 !

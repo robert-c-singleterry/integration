@@ -9,20 +9,20 @@ Module integration_function_mod
 !
   Interface
 !
-     Module Function Pi_Func ( x ) Result ( ans )
+     Module Pure Function Pi_Func ( x ) Result ( ans )
        Implicit None
        Real(KIND=rkind), Intent(in) :: x
        Real(KIND=rkind)             :: ans
      End Function Pi_Func
 !
-     Module Function M2_Func ( x, D ) Result ( ans )
+     Module Pure Function M2_Func ( x, D ) Result ( ans )
        Implicit None
        Integer(KIND=ikind),            Intent(in) :: D
        Real(KIND=rkind), Dimension(D), Intent(in) :: x
        Real(KIND=rkind)                           :: ans
      End Function M2_Func
 !
-     Module Function M6_Func ( x, D ) Result ( ans )
+     Module Pure Function M6_Func ( x, D ) Result ( ans )
        Implicit None
        Integer(KIND=ikind),            Intent(in) :: D
        Real(KIND=rkind), Dimension(D), Intent(in) :: x
