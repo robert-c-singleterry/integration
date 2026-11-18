@@ -274,26 +274,41 @@ Program test
   Write ( ou, * )
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-! Piece-wise Gaussian
-!   N = 2
+! Piece-wise Gaussian (2-points/subinterval)
+!   N = 5
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  string = adjustl('Piecewise (5-point/quadrature) Gaussian (N=2)')
+  string = adjustl('Piecewise (2-point/subinterval) Gaussian (N=5)')
   Write ( ou, '(a60)', advance='no' ) string
   Flush(ou)
-  mymode = ID%get_Piecewise_Gauss()
-  tol    = tol13
-  N      = 2_ikind
+  mymode = ID%get_Piecewise_Gauss_2()
+  tol    = tol08
+  N      = 5_ikind
+  Call IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, N=N, A=A, B=B )
+  Write ( ou, '(3x,a,2(a,1pe10.3))', advance='no' ) 'Using Function,   ', 'mean = ', mean, ' secs  w/tol = ', etol
+  Write ( ou, * )
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Piece-wise Gaussian (10-points/subinterval)
+!   N = 5
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  string = adjustl('Piecewise (10-point/subinterval) Gaussian (N=5)')
+  Write ( ou, '(a60)', advance='no' ) string
+  Flush(ou)
+  mymode = ID%get_Piecewise_Gauss_10()
+  tol    = tol14
+  N      = 5_ikind
   Call IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, N=N, A=A, B=B )
   Write ( ou, '(3x,a,2(a,1pe10.3))', advance='no' ) 'Using Function,   ', 'mean = ', mean, ' secs  w/tol = ', etol
   Write ( ou, * )
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Gaussian
-!   N = 8 (matches the tol for PW_Gauss above)
+!   N = 10
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  string = adjustl('Gaussian (N=8)')
+  string = adjustl('Gaussian (N=10)')
   Write ( ou, '(a60)', advance='no' ) string
   Flush(ou)
   mymode = ID%get_Gauss()
@@ -304,15 +319,30 @@ Program test
   Write ( ou, * )
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-! Piece-wise Gaussian
+! Piece-wise Gaussian (2-point/subinterval)
 !   N = 31
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  string = adjustl('Piecewise (5-point/quadrature) Gaussian (N=31)')
+  string = adjustl('Piecewise (2-point/subinterval) Gaussian (N=31)')
   Write ( ou, '(/,a60)', advance='no' ) string
   Flush(ou)
-  mymode = ID%get_Piecewise_Gauss()
-  tol    = tol13
+  mymode = ID%get_Piecewise_Gauss_2()
+  tol    = tol12
+  N      = 31_ikind
+  Call IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, N=N, A=A, B=B )
+  Write ( ou, '(3x,a,2(a,1pe10.3))', advance='no' ) 'Using Function,   ', 'mean = ', mean, ' secs  w/tol = ', etol
+  Write ( ou, * )
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Piece-wise Gaussian (10-point/subinterval)
+!   N = 31
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  string = adjustl('Piecewise (10-point/subinterval) Gaussian (N=31)')
+  Write ( ou, '(a60)', advance='no' ) string
+  Flush(ou)
+  mymode = ID%get_Piecewise_Gauss_10()
+  tol    = tol14
   N      = 31_ikind
   Call IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, N=N, A=A, B=B )
   Write ( ou, '(3x,a,2(a,1pe10.3))', advance='no' ) 'Using Function,   ', 'mean = ', mean, ' secs  w/tol = ', etol
@@ -369,7 +399,7 @@ Program test
   Write ( ou, '(a60)', advance='no' ) string
   Flush(ou)
   mymode = ID%get_Trapezoid()
-  tol    = tol11
+  tol    = tol12
   N      = 2_ikind
   Call IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, N=N, A=A, B=B, R=.true. )
   Write ( ou, '(3x,a,2(a,1pe10.3))', advance='no' ) 'Using Function,   ', 'mean = ', mean, ' secs  w/tol = ', etol
@@ -405,15 +435,28 @@ Program test
   Write ( ou, * )
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-! Romberg Piece-wise Gaussian
-!   N = 2
+! Romberg Piece-wise Gaussian (2 points/subinterval)
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  string = adjustl('Romberg Piecewise (5-point/quadrature) Gaussian (N=2)')
+  string = adjustl('Romberg Piecewise (2-point/quadrature) Gaussian')
   Write ( ou, '(a60)', advance='no' ) string
   Flush(ou)
-  mymode = ID%get_Piecewise_Gauss()
-  tol    = tol13
+  mymode = ID%get_Piecewise_Gauss_2()
+  tol    = tol14
+  N      = 2_ikind
+  Call IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, N=N, A=A, B=B, R=.true. )
+  Write ( ou, '(3x,a,2(a,1pe10.3))', advance='no' ) 'Using Function,   ', 'mean = ', mean, ' secs  w/tol = ', etol
+  Write ( ou, * )
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Romberg Piece-wise Gaussian (10 points/subinterval)
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  string = adjustl('Romberg Piecewise (10-point/quadrature) Gaussian')
+  Write ( ou, '(a60)', advance='no' ) string
+  Flush(ou)
+  mymode = ID%get_Piecewise_Gauss_10()
+  tol    = tol14
   N      = 2_ikind
   Call IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, N=N, A=A, B=B, R=.true. )
   Write ( ou, '(3x,a,2(a,1pe10.3))', advance='no' ) 'Using Function,   ', 'mean = ', mean, ' secs  w/tol = ', etol
@@ -421,10 +464,9 @@ Program test
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Romberg Gaussian
-!   N = 8 (matches the tol for PW_Gauss above)
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  string = adjustl('Romberg Gaussian (N=8)')
+  string = adjustl('Romberg Gaussian')
   Write ( ou, '(a60)', advance='no' ) string
   Flush(ou)
   mymode = ID%get_Gauss()
@@ -438,7 +480,7 @@ Program test
 ! Monte Carlo for Pi
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  string = adjustl('1D Monte Carlo')
+  string = adjustl('1D Monte Carlo (Samples=1,000,000)')
   Write ( ou, '(/,a60)', advance='no' ) string
   Flush(ou)
   mymode = ID%get_Monte_Carlo()
@@ -452,7 +494,7 @@ Program test
 ! Monte Carlo for X(1)^2 + X(2)^3
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  string = adjustl('2D Monte Carlo')
+  string = adjustl('2D Monte Carlo (Samples=1,000,000)')
   Write ( ou, '(a60)', advance='no' ) string
   Flush(ou)
   mymode = ID%get_Monte_Carlo()
@@ -466,7 +508,7 @@ Program test
 ! Monte Carlo for X(1)^2 + X(2)^2 + X(3)^2 + x(4)^2 + X(5)^2 + X(6)^2
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  string = adjustl('6D Monte Carlo')
+  string = adjustl('6D Monte Carlo (Samples=1,000,000)')
   Write ( ou, '(a60)', advance='no' ) string
   Flush(ou)
   mymode = ID%get_Monte_Carlo()
@@ -482,8 +524,6 @@ Program test
 !
   Write ( unit=LU, fmt='(20("*")," SPEED WINNER")' )
   Write ( unit=LU, fmt=1 ) trim(bmeth), bmean, btol
-!  Write ( unit=LU, fmt='(20("*")," TOLERANCE WINNER")' )
-!  Write ( unit=LU, fmt=1 ) trim(bmeth), bmean, btol
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Close file
@@ -672,7 +712,7 @@ Contains
        If ( tol .gt. 0.0_rkind ) Write ( unit=LU, fmt=1 ) string, trim(cNtol), mean, etol
     End If
 !
-    If ( bmean .gt. mean  .and.  tol .gt. 0.0_rkind ) Then
+    If ( bmean .gt. mean  .and.  tol .ge. 0.0_rkind ) Then
        bmean = mean
        btol  = etol
        If ( Romberg ) Then

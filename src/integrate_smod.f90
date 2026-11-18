@@ -18,9 +18,11 @@ Contains
            If ( Allocated ( ID%X ) ) Deallocate ( ID%X, ID%Y )
            Allocate ( ID%X(ID%N), ID%Y(ID%N) )
            Do i = 1, ID%N
-              ID%X(i) = ID%A + ( real(i-1) * ( ID%B - ID%A ) / real(ID%N-1) )
-              If ( ID%Method .ne. ID%PW_Gauss ) Then
-                 ID%Y(i) = Func ( ID%X(i) )
+              If ( ID%Method .ne. ID%Gauss ) Then
+                 ID%X(i) = ID%A + ( real(i-1) * ( ID%B - ID%A ) / real(ID%N-1) )
+                 If ( .not. ( ( ID%Method .eq. ID%PW2_Gauss )  .or.  ( ID%Method .eq. ID%PW10_Gauss ) ) ) Then
+                    ID%Y(i) = Func ( ID%X(i) )
+                 End If
               End If
            End Do
         End If
@@ -39,8 +41,10 @@ Contains
               ans = ID%S1 ( )
            Else If ( ID%Method .eq. ID%Simpson2    ) Then
               ans = ID%S2 ( )
-           Else If ( ID%Method .eq. ID%PW_Gauss    ) Then
-              ans = ID%PWG ( Func )
+           Else If ( ID%Method .eq. ID%PW2_Gauss   ) Then
+              ans = ID%PWG2 ( Func )
+           Else If ( ID%Method .eq. ID%PW10_Gauss  ) Then
+              ans = ID%PWG10 ( Func )
            Else If ( ID%Method .eq. ID%Gauss       ) Then
               ans = ID%GA ( Func )
            Else If ( ID%Method .eq. ID%Monte_Carlo ) Then
@@ -291,46 +295,129 @@ Contains
 !
 !====================================================================================================
 !
-  Module Procedure PWG
+  Module Procedure PWG2
 !
-    Integer(KIND=ikind)            :: i, k
-    Real(KIND=rkind), Dimension(5) :: U = [ 0.425562830509180_rkind, 0.28330230293537_rkind, 0.160295215850488_rkind, 0.067468316655508_rkind, 0.013046735741414_rkind ]
-    Real(KIND=rkind), Dimension(5) :: R = [ 0.147762112357376_rkind, 0.13463335965499_rkind, 0.109543181257991_rkind, 0.074725674575290_rkind, 0.033335672154344_rkind ]
-    Real(KIND=rkind)               :: delta, uu
+    Integer(KIND=ikind)                          :: j, k
 !
-    ans = 0.0_rkind
-    delta = ( ID%B - ID%A ) / real(ID%N-1)
+    Real(KIND=srkind), Parameter                 :: U = sqrt(3.0_srkind) / 3.0_srkind
+    Real(KIND=srkind), Parameter                 :: R = 1.0_srkind         ! NOT USED
 !
-    Do k = 1, ID%N-1
+    Real(KIND=srkind)                            :: delta, a, b, c, d, t, v, INT
+    Real(KIND=srkind), Allocatable, Dimension(:) :: pieces, x, w
 !
-       Do i = 1, 5
-          uu = ID%X(k) + ( U(i) * delta )
-          ans = ans + ( R(i) * Func(uu) )
-       End Do
+    Allocate ( x(2), source=0.0_srkind )
+    x(1) = +U
+    x(2) = -U
 !
-       Do i = 1, 5
-          uu = ID%X(k) + ( ( 1.0_rkind - U(i) ) * delta )
-          ans = ans + ( R(i) * Func(uu) )
-       End Do
+    Allocate ( w(2), source=0.0_srkind )
+    w(1) = R
+    w(2) = R
 !
+    delta = ( Real(ID%B,srkind) - Real(ID%A,srkind) ) / Real(ID%N,srkind)
+    Allocate ( pieces(ID%N+1_ikind), source=0.0_srkind ) 
+    Do j = 1, ID%N + 1_ikind
+       pieces(j) = Real(ID%A,srkind) + ( Real(j-1_ikind,srkind) * delta )
     End Do
 !
-    ans = ans * delta
+    INT = 0.0_srkind
+    Do j = 1, ID%N
+       a = pieces(j)
+       b = pieces(j+1)
+       c = ( b + a ) / 2.0_srkind
+       d = ( b - a ) / 2.0_srkind
+       Do k = 1, 2
+          v = d * x(k) + c
+          t = d * w(k)
+          INT = INT + ( t * Func(Real(v,rkind)) )
+       End Do
+    End Do
 !
-  End Procedure PWG
+    Deallocate ( pieces, x, w )
+!
+    ans = Real(INT,rkind)
+!
+  End Procedure PWG2
+!
+!====================================================================================================
+!
+  Module Procedure PWG10
+!
+    Integer(KIND=ikind)                          :: j, k
+!
+    Real(KIND=srkind), Parameter,   Dimension(5) :: U = [ 0.148874338981631210884826001129719985_srkind, &
+                                                          0.433395394129247190799265943165784162_srkind, &
+                                                          0.679409568299024406234327365114873576_srkind, &
+                                                          0.865063366688984510732096688423493049_srkind, &
+                                                          0.973906528517171720077964012084452053_srkind  &
+                                                        ]
+    Real(KIND=srkind), Parameter,   Dimension(5) :: R = [ 0.295524224714752870173892994651338329_srkind, &
+                                                          0.269266719309996355091226921569469353_srkind, &
+                                                          0.219086362515982043995534934228163192_srkind, &
+                                                          0.149451349150580593145776339657697332_srkind, &
+                                                          0.0666713443086881375935688098933317929_srkind &
+                                                        ]
+!
+    Real(KIND=srkind)                            :: delta, a, b, c, d, t, v, INT
+    Real(KIND=srkind), Allocatable, Dimension(:) :: pieces, x, w
+!
+    Allocate ( x(10), source=0.0_srkind )
+    Do k = 1, 5
+       x(k) = -U(5-k+1)
+    End Do
+    Do k = 6, 10
+       x(k) = U(k-5)
+    End Do
+!
+    Allocate ( w(10), source=0.0_srkind )
+    Do k = 1, 5
+       w(k) = R(5-k+1)
+    End Do
+    Do k = 6, 10
+       w(k) = R(k-5)
+    End Do
+!
+    delta = ( Real(ID%B,srkind) - Real(ID%A,srkind) ) / Real(ID%N,srkind)
+    Allocate ( pieces(ID%N+1_ikind), source=0.0_srkind ) 
+    Do j = 1, ID%N + 1_ikind
+       pieces(j) = Real(ID%A,srkind) + ( Real(j-1_ikind,srkind) * delta )
+    End Do
+!
+    INT = 0.0_srkind
+    Do j = 1, ID%N
+       a = pieces(j)
+       b = pieces(j+1)
+       c = ( b + a ) / 2.0_srkind
+       d = ( b - a ) / 2.0_srkind
+       Do k = 1, 10
+          v = d * x(k) + c
+          t = d * w(k)
+          INT = INT + ( t * Func(Real(v,rkind)) )
+       End Do
+    End Do
+!
+    Deallocate ( pieces, x, w )
+!
+    ans = Real(INT,rkind)
+!
+  End Procedure PWG10
 !
 !====================================================================================================
 !
   Module Procedure GA
 !
-    Integer(KIND=ikind) :: i
+     Integer(KIND=ikind) :: i
+     Real(KIND=srkind)   :: c, d, x, w, INT
 !
     Call ID%gauleg()
 !
-    ans = 0.0_rkind
+    INT = 0.0_rkind
+    c = ( Real(ID%B,srkind) + Real(ID%A,srkind) ) / 2.0_srkind
+    d = ( Real(ID%B,srkind) - Real(ID%A,srkind) ) / 2.0_srkind
     Do i = 1, ID%N
-       ans = ans + ( ID%WG(i)*Func(ID%XG(i)) )
+       INT = INT + ( ID%WG(i) * Func(Real(ID%XG(i),rkind)) )
     End Do
+!
+    ans = Real(INT,rkind)
 !
   End Procedure GA
 !

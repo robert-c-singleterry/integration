@@ -171,9 +171,13 @@ Contains
      method = ID%Simpson2
   End    Procedure get_Simpsons_Three_Eights
 !
-  Module Procedure get_Piecewise_Gauss
-     method = ID%PW_Gauss
-  End    Procedure get_Piecewise_Gauss
+  Module Procedure get_Piecewise_Gauss_2
+     method = ID%PW2_Gauss
+  End    Procedure get_Piecewise_Gauss_2
+!
+  Module Procedure get_Piecewise_Gauss_10
+     method = ID%PW10_Gauss
+  End    Procedure get_Piecewise_Gauss_10
 !
   Module Procedure get_Gauss
      method = ID%Gauss

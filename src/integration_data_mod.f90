@@ -18,27 +18,29 @@ Module integration_data_mod
 !
      Private
 !
-     Integer(KIND=ikind)                           :: Rect_Left=1, Rect_Right=2, Trap=3, Hermit=4, Simpson1=5, Simpson2=6, PW_Gauss=7, Gauss=8, Monte_Carlo=9
-     Integer(KIND=ikind)                           :: Method_First=1,                                                                           Method_Last=9
-     Integer(KIND=ikind)                           :: Method_F_First=1,                                                        Method_F_Last=8
-     Integer(KIND=ikind)                           :: Method_XY_First=1,                                 Method_XY_Last=6
+     Integer(KIND=ikind)                             :: Rect_Left=1, Rect_Right=2, Trap=3, Hermit=4, Simpson1=5, Simpson2=6, PW2_Gauss=7, PW10_Gauss=8, Gauss=9, Monte_Carlo=10
+     Integer(KIND=ikind)                             :: Method_First=1,                                                                                          Method_Last=10
+     Integer(KIND=ikind)                             :: Method_F_First=1,                                                                       Method_F_Last=9
+     Integer(KIND=ikind)                             :: Method_XY_First=1,                                 Method_XY_Last=6
 !
-     Character(LEN=32),             Dimension(1:9) :: CMethods = [ 'Rectangular (left bin boundary) ', &
-                                                                   'Rectangular (right bin boundary)', &
-                                                                   'Trapezoid                       ', &
-                                                                   'Cubic Hermit                    ', &
-                                                                   'Simpsons 1/3 Rule               ', &
-                                                                   'Simpsons 3/8 Rule               ', &
-                                                                   '5-Point Gauss/quadrature        ', &
-                                                                   'Gauss                           ', &
-                                                                   'Monte Carlo                     '  &
-                                                                 ]
+     Character(LEN=32),              Dimension(1:10) :: CMethods = [ 'Rectangular (left bin boundary) ', &
+                                                                     'Rectangular (right bin boundary)', &
+                                                                     'Trapezoid                       ', &
+                                                                     'Cubic Hermit                    ', &
+                                                                     'Simpsons 1/3 Rule               ', &
+                                                                     'Simpsons 3/8 Rule               ', &
+                                                                     '2-Point/subinterval Gauss       ', &
+                                                                     '10-Point/subinterval Gauss      ', &
+                                                                     'Gauss                           ', &
+                                                                     'Monte Carlo                     '  &
+                                                                   ]
 !
-     Integer(KIND=ikind)                           :: N, Method, Dimen
-     Real(KIND=rkind)                              :: A, B, Std_Err, Romberg_Tolerance
-     Real(KIND=rkind), Allocatable, Dimension(:)   :: X, Y, XG, WG, A_MD, B_MD
+     Integer(KIND=ikind)                             :: N, Method, Dimen
+     Real(KIND=rkind)                                :: A, B, Std_Err, Romberg_Tolerance
+     Real(KIND=rkind),  Allocatable, Dimension(:)    :: X, Y, A_MD, B_MD
+     Real(KIND=srkind), Allocatable, Dimension(:)    :: XG, WG
 !
-     Logical                                       :: Error, ABN_Set, Method_Set, Romberg_Converged
+     Logical                                        :: Error, ABN_Set, Method_Set, Romberg_Converged
 !
   Contains
 !
@@ -59,7 +61,8 @@ Module integration_data_mod
      Procedure, Public  :: get_Cubic_Hermit
      Procedure, Public  :: get_Simpsons_one_third
      Procedure, Public  :: get_Simpsons_three_eights
-     Procedure, Public  :: get_Piecewise_Gauss
+     Procedure, Public  :: get_Piecewise_Gauss_2
+     Procedure, Public  :: get_Piecewise_Gauss_10
      Procedure, Public  :: get_Gauss
      Procedure, Public  :: get_Monte_Carlo
 !
@@ -69,7 +72,7 @@ Module integration_data_mod
 !
      Procedure, Public  :: Convert_Method_2_Name
 !
-     Procedure, Private :: gauleg, RL, RR, TP, HT, S1, S2, PWG, GA, MC_1D, MC_MD
+     Procedure, Private :: gauleg, RL, RR, TP, HT, S1, S2, PWG2, PWG10, GA, MC_1D, MC_MD
 !
   End Type Integration_Data
 !
@@ -226,11 +229,17 @@ Module integration_data_mod
        Integer(KIND=ikind)                    :: method
      End Function get_Simpsons_Three_Eights
 !
-     Module Pure Function get_Piecewise_Gauss ( ID ) Result ( method )
+     Module Pure Function get_Piecewise_Gauss_2 ( ID ) Result ( method )
        Implicit None
        Class ( Integration_Data ), Intent(in) :: ID
        Integer(KIND=ikind)                    :: method
-     End Function get_Piecewise_Gauss
+     End Function get_Piecewise_Gauss_2
+!
+     Module Pure Function get_Piecewise_Gauss_10 ( ID ) Result ( method )
+       Implicit None
+       Class ( Integration_Data ), Intent(in) :: ID
+       Integer(KIND=ikind)                    :: method
+     End Function get_Piecewise_Gauss_10
 !
      Module Pure Function get_Gauss ( ID ) Result ( method )
        Implicit None
@@ -316,12 +325,19 @@ Module integration_data_mod
        Real(KIND=rkind)                          :: ans
      End Function S2
 !
-     Module Function PWG ( ID, Func ) Result ( ans )
+     Module Function PWG2 ( ID, Func ) Result ( ans )
        Implicit None
        Class ( Integration_Data ),      Intent(inout) :: ID
        Procedure ( Integration_Function_1D ), Pointer :: Func
        Real(KIND=rkind)                               :: ans
-     End Function PWG
+     End Function PWG2
+!
+     Module Function PWG10 ( ID, Func ) Result ( ans )
+       Implicit None
+       Class ( Integration_Data ),      Intent(inout) :: ID
+       Procedure ( Integration_Function_1D ), Pointer :: Func
+       Real(KIND=rkind)                               :: ans
+     End Function PWG10
 !
      Module Function GA ( ID, Func ) Result ( ans )
        Implicit None
