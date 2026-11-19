@@ -4,23 +4,22 @@ This project will
 
 - integrate a function of 1 variable or an X/Y data table using these methods:
 
-1. Rectangular (left bin boundary)
-2. Rectangular (right bin boundary)
-3. Trapezoid
-4. Cubic Hermit
-5. Simpson's 1/3 rule
-6. Simpson's 3/8 rule
-7. Piece-wise Gauss (can only be used with a function but needs X-values)
-8. Gauss (can only be used with a function)
-9. Monte Carlo (can only be used with a function and is reproducible across runs)
+ 1. Rectangular (left bin boundary)
+ 2. Rectangular (right bin boundary)
+ 3. Trapezoid
+ 4. Cubic Hermit
+ 5. Simpson's 1/3 rule
+ 6. Simpson's 3/8 rule
+ 7. Piece-wise Gauss (can only be used with a function but needs X-values)
+ 8. Gauss (can only be used with a function)
+ 9. Monte Carlo (can only be used with a function and is reproducible across runs)
+10. Richardson Expansion (Romberg Integration) of 1D methods 1 through 8.
 
 - integrate a function of multiple variables using these methods:
 
 1. Monte Carlo (reproducible across runs)
 
-The piecewise gauss method uses the 5 gauss points between each input x value to determine the integral value.
-
-Abstrasct interfaces are used to define the functions and those interfaces are defined in this project.  The 1D interface uses a X value to get a f(x) value.  The multi-dimension (MD) interface uses an array of X values, where the array index represents the dimension of the independfant variable, to get an array of f(x) values.
+Abstrasct interfaces are used to define the functions and those interfaces are defined in this project.  The 1D interface uses a X value to get a f(x) value.  The multi-dimension (MD) interface uses an array of X values, where the array index represents the dimension of the independent variable, to get the f(x) value.
 
 # Objects Created
 
@@ -41,6 +40,10 @@ Abstrasct interfaces are used to define the functions and those interfaces are d
    * X      - rkind, alloc, dimen(:): the X data to integrate over.  For the X/Y data table, the values should be [A,B] and there should be N elements in the array.
    * Y      - rkind, alloc, dimen(:): The same as X only for the Y values
    * Result - rkind: the integral value
+- Integrate ( Func, tol )
+   * Func   - Procedure,ptr: a procedure pointer that is of type Integration_Function_1D for a 1D integration
+   * tol    - rkind: the tolerance used to stop the Richardson Expansion (Romberg Integration)
+   * Result - rkind: the integral value
 - Convert_Method_2_Name ( Method )
    * Method - ikind: the method number (one of the get_[methods])
    * Result - char: The user readable name, character string, of the method number
@@ -56,12 +59,20 @@ Abstrasct interfaces are used to define the functions and those interfaces are d
    * Result - ikind: the integration method number for 1/3 Simpons rule
 - get_Simpsons_Three_Eighths()
    * Result - ikind: the integration method number for 3/8 Simpons rule
-- get_Piecewise_Gauss()
-   * Result - ikind: the integration method number for Piecewise Guass
+- get_Piecewise_Gauss_2()
+   * Result - ikind: the integration method number for Piecewise Guass with 2-points per subinterval
+- get_Piecewise_Gauss_10()
+   * Result - ikind: the integration method number for Piecewise Guass with 10-points per subinterval
 - get_Gauss()
    * Result - ikind: the integration method number for Guass
 - get_Monte_Carlo()
    * Result - ikind: the integration method number for Monte Carlo
+- get_Romberg_Converged()
+   * Result - logical: a flag to determine if the Romberg Integration converged to the tolerance passed
+- get_Romberg_Tolerance()
+   * Result - rkind: gets the actual tolerance of the Romberg integration
+- get_Romberg_N()
+   * Result - ikind: get the number of intervals used to get the converged answer
 
 ## Public subroutines
 - set_ABN ( A, B, N )
@@ -172,7 +183,7 @@ Contains
 End Submodule integration_function_smod
 ```
 
-The fastest method for this function is the Piecewise Gauss method where the number of nodes is 2 (A and B).  The most accurate method for this function is the Cubic Hermit method where the number of function evaluations is 100002.
+The fastest method to calcualte pi is the Piecewise 2-point per subinterval Gauss method.  It has a tolerance to calculate pi of 9.0e-9.  The most accurate method for the function are the Piecewise 10-point per subinterval Gauss method and the 2 and 10-point per subinterval Gauss method with Richardson Expansion (Romberg Integration) giving an exact answer (0.0e+0 tolerance).
 
 # Called Objects
 
@@ -181,14 +192,13 @@ The fastest method for this function is the Piecewise Gauss method where the num
 
 # Testing
 
-No extra testing is needed as the result is analytically determined and PI = 4.0*atan(1.0)
+A MathCAD sheet was used to work out the Gauss and Piecewise Gauss method along with the Monte Carlo 2D and 6D function.  All the rest of the results are a known value (pi = 4.0_srkind * atan(1.0_srkind))
 
 # Left to do
 
 1. 2D and 3D Func and X/Y table data for each and other methods
-2. Interpolate the X/Y table data, up to 3D, for the Monte Carlo method
+2. Interpolate the X/Y table data, up to 3D, for all methods (minus Romberg)
 3. make work for AVX
 4. make work for Do CONCURRENT
-5. make work for gfortran coarrays (OpenMP)
-6. make work for ifx coarrays (MPI)
-7. make seed for OpenMP/MPI available as input from the user
+5. make work for coarrays (OpenMP/OpenMPI)
+6. make seed for OpenMP/MPI available as input from the user
