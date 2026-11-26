@@ -2,7 +2,7 @@
 
 This project will
 
-- integrate a function of 1 variable or an X/Y data table using these methods:
+- integrate a function of 1 dimension or an X/Y data table using these methods:
 
  1. Rectangular (left bin boundary)
  2. Rectangular (right bin boundary)
@@ -10,12 +10,13 @@ This project will
  4. Cubic Hermit
  5. Simpson's 1/3 rule
  6. Simpson's 3/8 rule
- 7. Piece-wise Gauss (can only be used with a function but needs X-values)
- 8. Gauss (can only be used with a function)
- 9. Monte Carlo (can only be used with a function and is reproducible across runs)
-10. Richardson Expansion (Romberg Integration) of 1D methods 1 through 8.
+ 7. Piece-wise Gauss (can only be used with a function but needs X-values to define the subintervals) at 2 points/subinterval
+ 8. Piece-wise Gauss (can only be used with a function but needs X-values to define the subintervals) at 10 points/subinterval
+ 9. Gauss (can only be used with a function)
+10. Monte Carlo (can only be used with a function and is reproducible across runs)
+11. Richardson Extrapolation (Romberg Integration) of 1D methods 1 through 9
 
-- integrate a function of multiple variables using these methods:
+- integrate a function of multiple dimensions using these methods:
 
 1. Monte Carlo (reproducible across runs)
 
@@ -32,7 +33,7 @@ Abstrasct interfaces are used to define the functions and those interfaces are d
 - Integrate ( Func )
    * Func   - Procedure,ptr: a procedure pointer that is of type Integration_Function_1D for a 1D integration
    * Result - rkind: the integral value
-- Integrate ( Func, D )
+- Integrate ( Func, Dimen )
    * Func   - Procedure,ptr: a procedure pointer that is of type Integration_Function_MD for a multi-dimensional integration
    * Dimen  - ikind: the dimension of the function being integrated
    * Result - rkind: the integral value
@@ -42,7 +43,7 @@ Abstrasct interfaces are used to define the functions and those interfaces are d
    * Result - rkind: the integral value
 - Integrate ( Func, tol )
    * Func   - Procedure,ptr: a procedure pointer that is of type Integration_Function_1D for a 1D integration
-   * tol    - rkind: the tolerance used to stop the Richardson Expansion (Romberg Integration)
+   * tol    - rkind: the tolerance used to stop the Richardson Extrapolation (Romberg Integration)
    * Result - rkind: the integral value
 - Convert_Method_2_Name ( Method )
    * Method - ikind: the method number (one of the get_[methods])

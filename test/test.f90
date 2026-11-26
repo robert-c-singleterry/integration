@@ -480,12 +480,12 @@ Program test
 ! Monte Carlo for Pi
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  string = adjustl('1D Monte Carlo (Samples=1,000,000)')
+  string = adjustl('1D Monte Carlo (Samples=3,000,000)')
   Write ( ou, '(/,a60)', advance='no' ) string
   Flush(ou)
   mymode = ID%get_Monte_Carlo()
-  tol    = tol03
-  N      = 1000000_ikind
+  tol    = tol04
+  N      = 3000000_ikind
   Call IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, N=N, A=A, B=B )
   Write ( ou, '(3x,a,2(a,1pe10.3))', advance='no' ) 'Using Function,   ', 'mean = ', mean, ' secs  w/tol = ', etol
   Write ( ou, * )
@@ -494,12 +494,12 @@ Program test
 ! Monte Carlo for X(1)^2 + X(2)^3
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  string = adjustl('2D Monte Carlo (Samples=1,000,000)')
+  string = adjustl('2D Monte Carlo (Samples=3,000,000)')
   Write ( ou, '(a60)', advance='no' ) string
   Flush(ou)
   mymode = ID%get_Monte_Carlo()
-  tol    = tol02
-  N      = 1000000_ikind
+  tol    = tol03*5.0_rkind
+  N      = 3000000_ikind
   Call IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, N=N, A_MD=A_2D, B_MD=B_2D, D=2 )
   Write ( ou, '(3x,a,2(a,1pe10.3))', advance='no' ) 'Using Function,   ', 'mean = ', mean, ' secs  w/tol = ', etol
   Write ( ou, * )
@@ -512,7 +512,7 @@ Program test
   Write ( ou, '(a60)', advance='no' ) string
   Flush(ou)
   mymode = ID%get_Monte_Carlo()
-  tol    = tol03
+  tol    = tol04
   N      = 1000000_ikind
   Call IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, N=N, A_MD=A_6D, B_MD=B_6D, D=6 )
   Write ( ou, '(3x,a,2(a,1pe10.3))', advance='no' ) 'Using Function,   ', 'mean = ', mean, ' secs  w/tol = ', etol
