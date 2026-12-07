@@ -1,7 +1,5 @@
 Submodule ( integration_data_mod ) integrate_smod
 !
-  Use kind_parameters_mod
-!
   Implicit None
 !
 Contains
@@ -426,60 +424,25 @@ Contains
   Module Procedure MC_1D
 !
      Use iso_fortran_env, only : ou => output_unit
-     Use random_number_data_mod
 !
      Integer(KIND=ikind)         :: i, cnt, seed = 1234567890_ikind
      Real(KIND=rkind)            :: sum_f, sum_f2, volume, f
      Logical                     :: debug
-     Type ( Random_Number_Data ) :: RND
-!
-     If ( Present(debug_out) ) Then
-        debug = debug_out
-     Else
-        debug = .false.
-     End If
-!
-     f = RND%RN(seed)
 !
      sum_f  = 0.0_rkind
      sum_f2 = 0.0_rkind
      volume = ID%B - ID%A
 !
-     If ( debug ) Then
-        cnt = 0_ikind
-        Write (ou,*)
-        Write ( ou, '(a15,i10)', advance='no' ) adjustl('Samples: '), cnt
-        Flush ( ou )
-        Write ( ou, '(a1)', advance='no' ) achar(13)
-        Flush ( ou )
-     End If
+     Do Concurrent ( i = 1:ID%N ) Reduce ( +: sum_f, sum_f2 )
 !
-     If ( RND%get_RN_Init () ) Then
+        f = Func ( ID%A + rand_uniform ( seed, i ) * ( ID%B - ID%A ) )
+        sum_f  = sum_f  + ( f   )
+        sum_f2 = sum_f2 + ( f*f )
 !
-        Do i = 1, ID%N
+     End Do
 !
-           f = Func ( ID%A + RND%RN() * ( ID%B - ID%A ) )
-           sum_f  = sum_f  + ( f   )
-           sum_f2 = sum_f2 + ( f*f )
-!
-           If ( debug ) Then
-              cnt = cnt + 1_ikind
-              If ( mod(cnt,10000_ikind) .eq. 0_ikind ) Then
-                 Write ( ou, '(a15,i10)', advance='no' ) adjustl('Samples: '), cnt
-                 Flush ( ou )
-                 Write ( ou, '(a1)', advance='no' ) achar(13)
-                 Flush ( ou )
-              End If
-           End If
-!
-        End Do
-!
-        ans        = volume * ( sum_f / real(ID%N) )
-        ID%Std_Err = volume * sqrt ( max ( 0.0_rkind, ( sum_f2 / real(ID%N) - ( sum_f / real(ID%N) )**2 ) / real(ID%N-1_ikind) ) )
-!
-     Else
-        Error Stop "MC_1D: Random Number Generator did not initialize"
-     End If
+     ans        = volume * ( sum_f / real(ID%N) )
+     ID%Std_Err = volume * sqrt ( max ( 0.0_rkind, ( sum_f2 / real(ID%N) - ( sum_f / real(ID%N) )**2 ) / real(ID%N-1_ikind) ) )
 !
   End Procedure MC_1D
 !
@@ -488,70 +451,53 @@ Contains
   Module Procedure MC_MD
 !
      Use iso_fortran_env, only : ou => output_unit
-     Use random_number_data_mod
 !
      Integer(KIND=ikind)                         :: i, j, cnt, seed = 1234567890_ikind
-     Real(KIND=rkind)                            :: sum_f, sum_f2, volume, f, r
+     Real(KIND=rkind)                            :: sum_f, sum_f2, volume, f
      Real(KIND=rkind), Allocatable, Dimension(:) :: points
      Logical                                     :: debug
-     Type ( Random_Number_Data )                 :: RND
-!
-     If ( Present(debug_out) ) Then
-        debug = debug_out
-     Else
-        debug = .false.
-     End If
-!
-     f = RND%RN(seed)
 !
      Allocate ( points (ID%Dimen) )
      sum_f  = 0.0_rkind
      sum_f2 = 0.0_rkind
      volume = product ( ID%B_MD - ID%A_MD )
 !
-     If ( debug ) Then
-        cnt = 0_ikind
-        Write (ou,*)
-        Write ( ou, '(a15,i10)', advance='no' ) adjustl('Samples: '), cnt
-        Flush ( ou )
-        Write ( ou, '(a1)', advance='no' ) achar(13)
-        Flush ( ou )
-     End If
+     Do Concurrent ( i = 1:ID%N ) Reduce ( +: sum_f, sum_f2 )
 !
-     If ( RND%get_RN_Init () ) Then
-!
-        Do i = 1, ID%N
-!
-           Do j = 1, ID%Dimen
-              r = RND%RN()
-              points(j) = ID%A_MD(j) + r * ( ID%B_MD(j) - ID%A_MD(j) )
-           End Do
-           f = Func ( points, ID%Dimen )
-           sum_f  = sum_f  + ( f   )
-           sum_f2 = sum_f2 + ( f*f )
-!
-           If ( debug ) Then
-              cnt = cnt + 1_ikind
-              If ( mod(cnt,10000_ikind) .eq. 0_ikind ) Then
-                 Write ( ou, '(a15,i10)', advance='no' ) adjustl('Samples: '), cnt
-                 Flush ( ou )
-                 Write ( ou, '(a1)', advance='no' ) achar(13)
-                 Flush ( ou )
-              End If
-           End If
-!
+        Do j = 1, ID%Dimen
+           points(j) = ID%A_MD(j) + rand_uniform ( seed, ((i-1)*ID%Dimen)+j) * ( ID%B_MD(j) - ID%A_MD(j) )
         End Do
+        f = Func ( points, ID%Dimen )
+        sum_f  = sum_f  + ( f   )
+        sum_f2 = sum_f2 + ( f*f )
 !
-        ans        = volume * ( sum_f / real(ID%N) )
-        ID%Std_Err = volume * sqrt ( max ( 0.0_rkind, ( sum_f2 / real(ID%N) - ( sum_f / real(ID%N) )**2 ) / real(ID%N-1_ikind) ) )
+     End Do
 !
-        Deallocate ( points )
+     ans        = volume * ( sum_f / real(ID%N,rkind) )
+     ID%Std_Err = volume * sqrt ( max ( 0.0_rkind, ( sum_f2 / real(ID%N,rkind) - ( sum_f / real(ID%N,rkind) )**2 ) / real(ID%N-1_ikind,rkind) ) )
 !
-     Else
-        Error Stop "MC_MD: Random Number Generator did not initialize"
-     End If
+     Deallocate ( points )
 !
   End Procedure MC_MD
+!
+!====================================================================================================
+!
+  Pure Function rand_uniform ( seed, index ) Result ( u )
+    Use kind_parameters_mod
+    Implicit None
+    Integer(KIND=ikind), Intent(in) :: seed
+    Integer(KIND=ikind), Intent(in) :: index
+    Real(KIND=rkind)                :: u
+    Integer(KIND=sikind)            :: z
+! Combine base seed and loop index uniquely
+    z = Int(seed,sikind) + Int(index,sikind) * (-7046029254386353131_sikind)
+! Mix bits (SplitMix64)
+    z = ieor ( z, shiftr(z,30) ) * (-4658895280553007687_sikind)
+    z = ieor ( z, shiftr(z,27) ) * (-7723592293110705685_sikind)
+    z = ieor ( z, shiftr(z,31) )
+! Map top 53 bits to double precision [0.0, 1.0)
+    u = Real ( shiftr(z, 11),rkind ) * ( 1.0_rkind / 9007199254740992.0_rkind )
+  End Function rand_uniform
 !
 !====================================================================================================
 !

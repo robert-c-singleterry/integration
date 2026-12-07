@@ -66,13 +66,13 @@ Program test
   Write ( ou, '(a,1pe14.7,1x,1pe14.7,1x,i10)' ) 'Set 1D values: A/B/N = ', A, B, N
   F1 => Pi_Func
 !
-  A_2D = [ -1.0_rkind, -2.0_rkind ]
-  B_2D = [ +1.0_rkind, +2.0_rkind ]
+  A_2D = [  0.0_rkind,  0.0_rkind ]
+  B_2D = [ +1.0_rkind, +1.0_rkind ]
   Write ( ou, '(a,:,100(1pe14.7,1x))' ) 'Set 2D values: A = ', A_2D
   Write ( ou, '(a,:,100(1pe14.7,1x))' ) 'Set 2D values: B = ', B_2D
 !
-  A_6D = [ -1.0_rkind, -2.0_rkind, -3.0_rkind, -4.0_rkind, -5.0_rkind, -6.0_rkind ]
-  B_6D = [ +1.0_rkind, +2.0_rkind, +3.0_rkind, +4.0_rkind, +5.0_rkind, +6.0_rkind ]
+  A_6D = [  0.0_rkind,  0.0_rkind,  0.0_rkind,  0.0_rkind,  0.0_rkind,  0.0_rkind ]
+  B_6D = [ +1.0_rkind, +1.0_rkind, +1.0_rkind, +1.0_rkind, +1.0_rkind, +1.0_rkind ]
   Write ( ou, '(a,:,100(1pe14.7,1x))' ) 'Set 6D values: A = ', A_6D
   Write ( ou, '(a,:,100(1pe14.7,1x))' ) 'Set 6D values: B = ', B_6D
 !
@@ -438,7 +438,7 @@ Program test
 ! Romberg Piece-wise Gaussian (2 points/subinterval)
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  string = adjustl('Romberg Piecewise (2-point/quadrature) Gaussian')
+  string = adjustl('Romberg Piecewise (2-point/subintrerval) Gaussian')
   Write ( ou, '(a60)', advance='no' ) string
   Flush(ou)
   mymode = ID%get_Piecewise_Gauss_2()
@@ -452,7 +452,7 @@ Program test
 ! Romberg Piece-wise Gaussian (10 points/subinterval)
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  string = adjustl('Romberg Piecewise (10-point/quadrature) Gaussian')
+  string = adjustl('Romberg Piecewise (10-point/subinterval) Gaussian')
   Write ( ou, '(a60)', advance='no' ) string
   Flush(ou)
   mymode = ID%get_Piecewise_Gauss_10()
@@ -480,7 +480,7 @@ Program test
 ! Monte Carlo for Pi
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  string = adjustl('1D Monte Carlo (Samples=3,000,000)')
+  string = adjustl('Unbiased 1D Monte Carlo (Samples=3,000,000)')
   Write ( ou, '(/,a60)', advance='no' ) string
   Flush(ou)
   mymode = ID%get_Monte_Carlo()
@@ -491,29 +491,29 @@ Program test
   Write ( ou, * )
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-! Monte Carlo for X(1)^2 + X(2)^3
+! Monte Carlo for X(1)^(1/5) + X(2)^(1/5)
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  string = adjustl('2D Monte Carlo (Samples=3,000,000)')
-  Write ( ou, '(a60)', advance='no' ) string
-  Flush(ou)
-  mymode = ID%get_Monte_Carlo()
-  tol    = tol03*5.0_rkind
-  N      = 3000000_ikind
-  Call IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, N=N, A_MD=A_2D, B_MD=B_2D, D=2 )
-  Write ( ou, '(3x,a,2(a,1pe10.3))', advance='no' ) 'Using Function,   ', 'mean = ', mean, ' secs  w/tol = ', etol
-  Write ( ou, * )
-!
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-! Monte Carlo for X(1)^2 + X(2)^2 + X(3)^2 + x(4)^2 + X(5)^2 + X(6)^2
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!
-  string = adjustl('6D Monte Carlo (Samples=1,000,000)')
+  string = adjustl('Unbiased 2D Monte Carlo (Samples=1,000,000)')
   Write ( ou, '(a60)', advance='no' ) string
   Flush(ou)
   mymode = ID%get_Monte_Carlo()
   tol    = tol04
   N      = 1000000_ikind
+  Call IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, N=N, A_MD=A_2D, B_MD=B_2D, D=2 )
+  Write ( ou, '(3x,a,2(a,1pe10.3))', advance='no' ) 'Using Function,   ', 'mean = ', mean, ' secs  w/tol = ', etol
+  Write ( ou, * )
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Monte Carlo for X(1)^(1/5) + X(2)^(1/5) + X(3)^(1/5) + x(4)^(1/5) + X(5)^(1/5) + X(6)^(1/5)
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  string = adjustl('unbiased 6D Monte Carlo (Samples=4,000,000)')
+  Write ( ou, '(a60)', advance='no' ) string
+  Flush(ou)
+  mymode = ID%get_Monte_Carlo()
+  tol    = tol04
+  N      = 4000000_ikind
   Call IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, N=N, A_MD=A_6D, B_MD=B_6D, D=6 )
   Write ( ou, '(3x,a,2(a,1pe10.3))', advance='no' ) 'Using Function,   ', 'mean = ', mean, ' secs  w/tol = ', etol
   Write ( ou, * )
@@ -560,8 +560,8 @@ Contains
 !
     Integer(KIND=ikind), Parameter                           :: iter=1000
     Real(KIND=rkind),    Parameter                           :: pi = 4.0_srkind * atan ( 1.0_srkind )
-    Real(KIND=rkind),    Parameter                           :: dd = 8.0_srkind / 3.0_srkind
-    Real(KIND=rkind),    Parameter                           :: d6 = 1397760.0_srkind
+    Real(KIND=rkind),    Parameter                           :: dd = 5.0_srkind / 3.0_srkind
+    Real(KIND=rkind),    Parameter                           :: d6 = 5.0_srkind
 !
     Integer(KIND=ikind),                         Intent(in)  :: mymode, LU
     Real(KIND=rkind),                            Intent(in)  :: tol

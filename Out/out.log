@@ -2,10 +2,10 @@
 **************************************************************
 Setting values and checking:
 Set 1D values: A/B/N =  0.0000000E+00  1.0000000E+00     100002
-Set 2D values: A = -1.0000000E+00 -2.0000000E+00
-Set 2D values: B =  1.0000000E+00  2.0000000E+00
-Set 6D values: A = -1.0000000E+00 -2.0000000E+00 -3.0000000E+00 -4.0000000E+00 -5.0000000E+00 -6.0000000E+00
-Set 6D values: B =  1.0000000E+00  2.0000000E+00  3.0000000E+00  4.0000000E+00  5.0000000E+00  6.0000000E+00
+Set 2D values: A =  0.0000000E+00  0.0000000E+00
+Set 2D values: B =  1.0000000E+00  1.0000000E+00
+Set 6D values: A =  0.0000000E+00  0.0000000E+00  0.0000000E+00  0.0000000E+00  0.0000000E+00  0.0000000E+00
+Set 6D values: B =  1.0000000E+00  1.0000000E+00  1.0000000E+00  1.0000000E+00  1.0000000E+00  1.0000000E+00
 Set X values, X(1), X(N) =  0.0000000E+00  1.0000000E+00
 Set Ym1 values, Ym1(1), Ym1(N-1) =  4.0000000E+00  2.0000200E+00
 Set Y values, Y(1), Y(N) =  4.0000000E+00 =  4.0000000E+00 and  2.0000000E+00 =  2.0000000E+00
@@ -21,31 +21,31 @@ Tested for incorrect method Input Method (   0) must be between    1 and   10
 Starting Integration Methods with 1000 iterations for timing (see mean and tolerance)
 *************************************************************************************
 
-Rectangular Left                                               Using Function,   mean =  4.671E-04 secs  w/tol =  3.183E-06   Using Table Data, mean =  6.334E-05 secs  w/tol =  3.183E-06
-Rectangular Right                                              Using Function,   mean =  4.662E-04 secs  w/tol =  3.183E-06   Using Table Data, mean =  6.439E-05 secs  w/tol =  3.183E-06
-Trapezoidal                                                    Using Function,   mean =  5.241E-04 secs  w/tol =  5.294E-12   Using Table Data, mean =  1.239E-04 secs  w/tol =  5.294E-12
-Cubic Hermit                                                   Using Function,   mean =  1.119E-03 secs  w/tol =  2.544E-15   Using Table Data, mean =  5.875E-04 secs  w/tol =  2.544E-15
-1/3 Simpsons Rule                                              Using Function,   mean =  4.614E-04 secs  w/tol =  2.122E-06   Using Table Data, mean =  6.266E-05 secs  w/tol =  2.122E-06
-3/8 Simpsons Rule                                              Using Function,   mean =  4.635E-04 secs  w/tol =  7.958E-07   Using Table Data, mean =  6.766E-05 secs  w/tol =  7.958E-07
-Piecewise (2-point/subinterval) Gaussian (N=5)                 Using Function,   mean =  1.048E-06 secs  w/tol =  8.975E-09
-Piecewise (10-point/subinterval) Gaussian (N=5)                Using Function,   mean =  3.026E-06 secs  w/tol =  0.000E+00
-Gaussian (N=10)                                                Using Function,   mean =  2.098E-05 secs  w/tol =  7.153E-14
+Rectangular Left                                               Using Function,   mean =  4.668E-04 secs  w/tol =  3.183E-06   Using Table Data, mean =  6.781E-05 secs  w/tol =  3.183E-06
+Rectangular Right                                              Using Function,   mean =  4.541E-04 secs  w/tol =  3.183E-06   Using Table Data, mean =  6.734E-05 secs  w/tol =  3.183E-06
+Trapezoidal                                                    Using Function,   mean =  5.210E-04 secs  w/tol =  5.294E-12   Using Table Data, mean =  1.289E-04 secs  w/tol =  5.294E-12
+Cubic Hermit                                                   Using Function,   mean =  1.099E-03 secs  w/tol =  2.544E-15   Using Table Data, mean =  5.763E-04 secs  w/tol =  2.544E-15
+1/3 Simpsons Rule                                              Using Function,   mean =  4.520E-04 secs  w/tol =  2.122E-06   Using Table Data, mean =  6.888E-05 secs  w/tol =  2.122E-06
+3/8 Simpsons Rule                                              Using Function,   mean =  4.519E-04 secs  w/tol =  7.958E-07   Using Table Data, mean =  6.999E-05 secs  w/tol =  7.958E-07
+Piecewise (2-point/subinterval) Gaussian (N=5)                 Using Function,   mean =  1.002E-06 secs  w/tol =  8.975E-09
+Piecewise (10-point/subinterval) Gaussian (N=5)                Using Function,   mean =  3.008E-06 secs  w/tol =  0.000E+00
+Gaussian (N=10)                                                Using Function,   mean =  2.115E-05 secs  w/tol =  7.153E-14
 
-Piecewise (2-point/subinterval) Gaussian (N=31)                Using Function,   mean =  5.680E-06 secs  w/tol =  1.582E-13
-Piecewise (10-point/subinterval) Gaussian (N=31)               Using Function,   mean =  1.888E-05 secs  w/tol =  0.000E+00
-Gaussian (N=31)                                                Using Function,   mean =  1.908E-04 secs  w/tol =  1.117E-14
+Piecewise (2-point/subinterval) Gaussian (N=31)                Using Function,   mean =  5.758E-06 secs  w/tol =  1.582E-13
+Piecewise (10-point/subinterval) Gaussian (N=31)               Using Function,   mean =  1.878E-05 secs  w/tol =  0.000E+00
+Gaussian (N=31)                                                Using Function,   mean =  1.810E-04 secs  w/tol =  1.117E-14
 
-Romberg Rectangular Left                                       Using Function,   mean =  2.962E-04 secs  w/tol =  2.959E-06
-Romberg Rectangular Right                                      Using Function,   mean =  2.947E-04 secs  w/tol =  2.959E-06
-Romberg Trapezoidal                                            Using Function,   mean =  1.002E-04 secs  w/tol =  9.047E-15
-Romberg Cubic Hermit                                           Using Function,   mean =  3.116E-05 secs  w/tol =  5.654E-16
-Romberg 1/3 Simpsons Rule                                      Using Function,   mean =  2.873E-04 secs  w/tol =  1.972E-06
-Romberg Piecewise (2-point/quadrature) Gaussian                Using Function,   mean =  8.264E-05 secs  w/tol =  0.000E+00
-Romberg Piecewise (10-point/quadrature) Gaussian               Using Function,   mean =  3.765E-06 secs  w/tol =  0.000E+00
-Romberg Gaussian                                               Using Function,   mean =  1.503E-02 secs  w/tol =  1.725E-14
+Romberg Rectangular Left                                       Using Function,   mean =  2.814E-04 secs  w/tol =  2.959E-06
+Romberg Rectangular Right                                      Using Function,   mean =  2.792E-04 secs  w/tol =  2.959E-06
+Romberg Trapezoidal                                            Using Function,   mean =  9.580E-05 secs  w/tol =  9.047E-15
+Romberg Cubic Hermit                                           Using Function,   mean =  2.996E-05 secs  w/tol =  5.654E-16
+Romberg 1/3 Simpsons Rule                                      Using Function,   mean =  2.793E-04 secs  w/tol =  1.972E-06
+Romberg Piecewise (2-point/subintrerval) Gaussian              Using Function,   mean =  8.217E-05 secs  w/tol =  0.000E+00
+Romberg Piecewise (10-point/subinterval) Gaussian              Using Function,   mean =  3.561E-06 secs  w/tol =  0.000E+00
+Romberg Gaussian                                               Using Function,   mean =  1.486E-02 secs  w/tol =  1.725E-14
 
-1D Monte Carlo (Samples=1,000,000)                             Using Function,   mean =  1.840E-02 secs  w/tol =  1.025E-04
-2D Monte Carlo (Samples=1,000,000)                             Using Function,   mean =  3.653E-02 secs  w/tol =  3.869E-03
-6D Monte Carlo (Samples=1,000,000)                             Using Function,   mean =  1.097E-01 secs  w/tol =  1.656E-04
+Unbiased 1D Monte Carlo (Samples=3,000,000)                    Using Function,   mean =  5.440E-03 secs  w/tol =  9.686E-05
+Unbiased 2D Monte Carlo (Samples=1,000,000)                    Using Function,   mean =  2.603E-02 secs  w/tol =  8.412E-05
+unbiased 6D Monte Carlo (Samples=4,000,000)                    Using Function,   mean =  2.970E-01 secs  w/tol =  1.079E-05
 
 Test passed.
