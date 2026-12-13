@@ -5,9 +5,11 @@ Contains
 !
   Module Procedure gauleg
 !
-     Real(KIND=srkind), Parameter :: EPS=3.0e-14_srkind, pi=4.0_srkind*atan(1.0_srkind)
+     Real(KIND=srkind), Parameter :: EPS=3.0e-14_srkind
      Integer(KIND=ikind)         :: i, j, m
-     Real(KIND=srkind)            :: p1, p2, p3, pp, xl, xm, z, z1
+     Real(KIND=srkind)            :: p1, p2, p3, pp, xl, xm, z, z1, pi
+!
+     pi = 4.0_srkind*atan(1.0_srkind)
 !
      If ( Allocated(ID%XG) ) Deallocate ( ID%XG, ID%WG )
      Allocate ( ID%XG(ID%N) )

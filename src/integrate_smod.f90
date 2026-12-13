@@ -76,8 +76,6 @@ Contains
 !
   Module Procedure Func_Integrate_MD
 !
-     Integer(KIND=ikind) :: i
-!
      If ( ID%Method_Set  .and.  ID%ABN_Set ) Then
 !
         If ( .not. ID%Error ) Then
@@ -298,7 +296,7 @@ Contains
     Integer(KIND=ikind)                          :: j, k
 !
     Real(KIND=srkind), Parameter                 :: U = sqrt(3.0_srkind) / 3.0_srkind
-    Real(KIND=srkind), Parameter                 :: R = 1.0_srkind         ! NOT USED
+    Real(KIND=srkind), Parameter                 :: R = 1.0_srkind
 !
     Real(KIND=srkind)                            :: delta, a, b, c, d, t, v, INT
     Real(KIND=srkind), Allocatable, Dimension(:) :: pieces, x, w
@@ -423,26 +421,31 @@ Contains
 !
   Module Procedure MC_1D
 !
-     Use iso_fortran_env, only : ou => output_unit
-!
-     Integer(KIND=ikind)         :: i, cnt, seed = 1234567890_ikind
-     Real(KIND=rkind)            :: sum_f, sum_f2, volume, f
-     Logical                     :: debug
+     Integer(KIND=ikind) :: i, n, seed = 1234567890_ikind
+     Real(KIND=rkind)    :: sum_f, sum_f2, volume, f, a, b
+     Logical             :: debug
 !
      sum_f  = 0.0_rkind
      sum_f2 = 0.0_rkind
-     volume = ID%B - ID%A
+     n      = ID%N
+     a      = ID%A
+     b      = ID%B
 !
-     Do Concurrent ( i = 1:ID%N ) Reduce ( +: sum_f, sum_f2 )
+     Do Concurrent ( i = 1:n ) Default ( none ) &
+          Local      ( sum_f, sum_f2, f )       &
+          Local_Init ( sum_f, sum_f2    )       &
+          Shared ( a, b, seed )                 &
+          Reduce ( +: sum_f, sum_f2 )
 !
-        f = Func ( ID%A + rand_uniform ( seed, i ) * ( ID%B - ID%A ) )
+        f = Func ( a + rand_uniform ( seed, i ) * ( b - a ) )
         sum_f  = sum_f  + ( f   )
         sum_f2 = sum_f2 + ( f*f )
 !
      End Do
 !
-     ans        = volume * ( sum_f / real(ID%N) )
-     ID%Std_Err = volume * sqrt ( max ( 0.0_rkind, ( sum_f2 / real(ID%N) - ( sum_f / real(ID%N) )**2 ) / real(ID%N-1_ikind) ) )
+     volume     = b - a
+     ans        = volume * ( sum_f / Real(n,rkind) )
+     ID%Std_Err = volume * sqrt ( max ( 0.0_rkind, ( sum_f2 / Real(n,rkind) - ( sum_f / Real(n,rkind) )**2 ) / Real(n-1_ikind,rkind) ) )
 !
   End Procedure MC_1D
 !
@@ -450,33 +453,40 @@ Contains
 !
   Module Procedure MC_MD
 !
-     Use iso_fortran_env, only : ou => output_unit
-!
-     Integer(KIND=ikind)                         :: i, j, cnt, seed = 1234567890_ikind
+     Integer(KIND=ikind)                         :: i, j, d, n, seed = 1234567890_ikind
      Real(KIND=rkind)                            :: sum_f, sum_f2, volume, f
-     Real(KIND=rkind), Allocatable, Dimension(:) :: points
+     Real(KIND=rkind), Allocatable, Dimension(:) :: points, a, b
      Logical                                     :: debug
 !
-     Allocate ( points (ID%Dimen) )
      sum_f  = 0.0_rkind
      sum_f2 = 0.0_rkind
-     volume = product ( ID%B_MD - ID%A_MD )
+     n      = ID%N
+     d      = ID%Dimen
+     Allocate ( points (d), source=0.0_rkind )
+     Allocate ( a      (d), source=ID%A      )
+     Allocate ( b      (d), source=ID%B      )
 !
-     Do Concurrent ( i = 1:ID%N ) Reduce ( +: sum_f, sum_f2 )
+     Do Concurrent ( i = 1:n ) Default ( none ) &
+          Local      ( sum_f, sum_f2, j )       &
+          Local_Init ( sum_f, sum_f2    )       &
+          Shared ( seed, d, a, b, points )      &
+          Reduce ( +: sum_f, sum_f2 )
 !
-        Do j = 1, ID%Dimen
-           points(j) = ID%A_MD(j) + rand_uniform ( seed, ((i-1)*ID%Dimen)+j) * ( ID%B_MD(j) - ID%A_MD(j) )
+        Do j = 1, d
+           points(j) = a(j) + rand_uniform ( seed, ((i-1)*d)+j) * ( b(j) - a(j) )
         End Do
-        f = Func ( points, ID%Dimen )
+!
+        f = Func ( points, d )
         sum_f  = sum_f  + ( f   )
         sum_f2 = sum_f2 + ( f*f )
 !
      End Do
 !
-     ans        = volume * ( sum_f / real(ID%N,rkind) )
-     ID%Std_Err = volume * sqrt ( max ( 0.0_rkind, ( sum_f2 / real(ID%N,rkind) - ( sum_f / real(ID%N,rkind) )**2 ) / real(ID%N-1_ikind,rkind) ) )
+     volume     = product ( b - a )
+     ans        = volume * ( sum_f / Real(n,rkind) )
+     ID%Std_Err = volume * sqrt ( max ( 0.0_rkind, ( sum_f2 / Real(n,rkind) - ( sum_f / Real(n,rkind) )**2 ) / Real(n-1_ikind,rkind) ) )
 !
-     Deallocate ( points )
+     Deallocate ( points, a, b )
 !
   End Procedure MC_MD
 !
