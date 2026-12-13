@@ -421,9 +421,11 @@ Contains
 !
   Module Procedure MC_1D
 !
-     Integer(KIND=ikind) :: i, n, seed = 1234567890_ikind
-     Real(KIND=rkind)    :: sum_f, sum_f2, volume, f, a, b
-     Logical             :: debug
+     Use random_number_data_mod
+!
+     Integer(KIND=ikind)         :: i, n, seed = 1234567890_ikind
+     Real(KIND=rkind)            :: sum_f, sum_f2, volume, f, points, a, b
+     Type ( Random_Number_Data ) :: RND
 !
      sum_f  = 0.0_rkind
      sum_f2 = 0.0_rkind
@@ -431,13 +433,14 @@ Contains
      a      = ID%A
      b      = ID%B
 !
-     Do Concurrent ( i = 1:n ) Default ( none ) &
-          Local      ( sum_f, sum_f2, f )       &
-          Local_Init ( sum_f, sum_f2    )       &
-          Shared ( a, b, seed )                 &
+     Do Concurrent ( i = 1:n ) Default ( none )   &
+          Local      ( sum_f, sum_f2, f, points ) &
+          Local_Init ( sum_f, sum_f2    )         &
+          Shared ( a, b, seed )                   &
           Reduce ( +: sum_f, sum_f2 )
 !
-        f = Func ( a + rand_uniform ( seed, i ) * ( b - a ) )
+        points = a + RND%PRN ( seed, i ) * ( b - a )
+        f = Func ( points )
         sum_f  = sum_f  + ( f   )
         sum_f2 = sum_f2 + ( f*f )
 !
@@ -453,10 +456,12 @@ Contains
 !
   Module Procedure MC_MD
 !
+     Use random_number_data_mod
+!
      Integer(KIND=ikind)                         :: i, j, d, n, seed = 1234567890_ikind
      Real(KIND=rkind)                            :: sum_f, sum_f2, volume, f
      Real(KIND=rkind), Allocatable, Dimension(:) :: points, a, b
-     Logical                                     :: debug
+     Type ( Random_Number_Data )                 :: RND
 !
      sum_f  = 0.0_rkind
      sum_f2 = 0.0_rkind
@@ -473,7 +478,7 @@ Contains
           Reduce ( +: sum_f, sum_f2 )
 !
         Do j = 1, d
-           points(j) = a(j) + rand_uniform ( seed, ((i-1)*d)+j) * ( b(j) - a(j) )
+           points(j) = a(j) + RND%PRN ( seed, ((i-1)*d)+j) * ( b(j) - a(j) )
         End Do
 !
         f = Func ( points, d )
@@ -489,25 +494,6 @@ Contains
      Deallocate ( points, a, b )
 !
   End Procedure MC_MD
-!
-!====================================================================================================
-!
-  Pure Function rand_uniform ( seed, index ) Result ( u )
-    Use kind_parameters_mod
-    Implicit None
-    Integer(KIND=ikind), Intent(in) :: seed
-    Integer(KIND=ikind), Intent(in) :: index
-    Real(KIND=rkind)                :: u
-    Integer(KIND=sikind)            :: z
-! Combine base seed and loop index uniquely
-    z = Int(seed,sikind) + Int(index,sikind) * (-7046029254386353131_sikind)
-! Mix bits (SplitMix64)
-    z = ieor ( z, shiftr(z,30) ) * (-4658895280553007687_sikind)
-    z = ieor ( z, shiftr(z,27) ) * (-7723592293110705685_sikind)
-    z = ieor ( z, shiftr(z,31) )
-! Map top 53 bits to double precision [0.0, 1.0)
-    u = Real ( shiftr(z, 11),rkind ) * ( 1.0_rkind / 9007199254740992.0_rkind )
-  End Function rand_uniform
 !
 !====================================================================================================
 !
