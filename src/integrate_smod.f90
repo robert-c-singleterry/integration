@@ -433,13 +433,15 @@ Contains
      a      = ID%A
      b      = ID%B
 !
+     If ( .not. RND%set_Seed ( seed ) ) Error Stop "MC_1D: set_Seed failed"
+!
      Do Concurrent ( i = 1:n ) Default ( none )   &
           Local      ( sum_f, sum_f2, f, points ) &
           Local_Init ( sum_f, sum_f2    )         &
-          Shared ( a, b, seed )                   &
+          Shared ( a, b )                         &
           Reduce ( +: sum_f, sum_f2 )
 !
-        points = a + RND%PRN ( seed, i ) * ( b - a )
+        points = a + RND%PRN ( i ) * ( b - a )
         f = Func ( points )
         sum_f  = sum_f  + ( f   )
         sum_f2 = sum_f2 + ( f*f )
@@ -471,14 +473,16 @@ Contains
      Allocate ( a      (d), source=ID%A      )
      Allocate ( b      (d), source=ID%B      )
 !
+     If ( .not. RND%set_Seed ( seed ) ) Error Stop "MC_MD: set_Seed failed"
+!
      Do Concurrent ( i = 1:n ) Default ( none ) &
           Local      ( sum_f, sum_f2, j )       &
           Local_Init ( sum_f, sum_f2    )       &
-          Shared ( seed, d, a, b, points )      &
+          Shared ( d, a, b, points )      &
           Reduce ( +: sum_f, sum_f2 )
 !
         Do j = 1, d
-           points(j) = a(j) + RND%PRN ( seed, ((i-1)*d)+j) * ( b(j) - a(j) )
+           points(j) = a(j) + RND%PRN ( ((i-1)*d)+j) * ( b(j) - a(j) )
         End Do
 !
         f = Func ( points, d )
