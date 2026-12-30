@@ -1,67 +1,39 @@
 Submodule ( integration_data_mod ) integrate_accessors_smod
 !
-  Use kind_parameters_mod
-!
   Implicit None
 !
 Contains
 !
 !****************************************************************************************************
 !
-  Module Procedure set_Method
-!
-! Reset all flags
+  Module Procedure set_ABN_1D
 !
      ID%Method_Set = .false.
      ID%ABN_Set    = .false.
      ID%Error      = .false.
 !
-     If ( Method .ge. ID%Method_First  .and.  Method .le. ID%Method_Last ) Then
-        ID%Method = Method
+     If ( A .lt. B ) Then
+        ID%A = A
+        ID%B = B
+     Else If ( A .gt. B ) Then
+        ID%A = B
+        ID%B = A
      Else
-        Write (*,'(3(a,i4))') 'Input Method (', Method, ') must be between ',ID%Method_First, ' and ', ID%Method_Last
+        Write (*,'(a,1pe14.7)') 'set_ABN_1D: A=B', A
         ID%Error = .true.
+        Return
      End If
 !
-     ID%Method_Set = .true.
+     ID%Dimen = 1_ikind
 !
-  End Procedure set_Method
-!
-!****************************************************************************************************
-!
-  Module Procedure set_ABN_1D
-!
-     ID%ABN_Set = .false.
-!
-     If ( ID%Method_Set ) Then
-!
-        If ( A .lt. B ) Then
-           ID%A = A
-           ID%B = B
-        Else If ( A .gt. B ) Then
-           ID%A = B
-           ID%B = A
-        Else
-           Write (*,'(a,1pe14.7)') 'set_ABN_1D: A=B', A
-           ID%Error = .true.
-        End If
-!
-        ID%Dimen = 1_ikind
-!
-        ID%N = N
-        If ( ID%N .le. 1_ikind ) Then
-           Write (*,'(a)') 'set_ABN_1D: N <= 1'
-           ID%Error = .true.
-        End If
-!
-        ID%ABN_Set = .true.
-!
-     Else
-!
-        Write (*,'(a)') 'set_ABN_1D: set_Method must be called before this routine'
+     ID%N = N
+     If ( ID%N .le. 1_ikind ) Then
+        Write (*,'(a)') 'set_ABN_1D: N <= 1'
         ID%Error = .true.
-!
+        Return
      End If
+!
+     ID%ABN_Set = .true.
 !
   End Procedure set_ABN_1D
 !
@@ -71,53 +43,89 @@ Contains
 !
      Integer(KIND=ikind) :: d
 !
-     ID%ABN_Set = .false.
+     ID%Method_Set = .false.
+     ID%ABN_Set    = .false.
+     ID%Error      = .false.
 !
-     If ( ID%Method_Set ) Then
+     If ( Size(A) .ne. Size(B) ) Then
 !
-        If ( Size(A) .ne. Size(B) ) Then
-!
-           Write (*,'(a)') 'set_ABN_MD: Dimensions for A and B values do not match'
-           ID%Error = .true.
-!
-        Else
-!
-           ID%Dimen = Size ( A )
-           If ( Allocated ( ID%A_MD ) ) Deallocate ( ID%A_MD )
-           If ( Allocated ( ID%B_MD ) ) Deallocate ( ID%B_MD )
-           Allocate ( ID%A_MD(ID%Dimen) )
-           Allocate ( ID%B_MD(ID%Dimen) )
-           Do d = 1, ID%Dimen
-              If ( A(d) .lt. B(d) ) Then
-                 ID%A_MD(d) = A(d)
-                 ID%B_MD(d) = B(d)
-              Else If ( A(d) .gt. B(d) ) Then
-                 ID%A_MD(d) = B(d)
-                 ID%B_MD(d) = A(d)
-              Else
-                 Write (*,'(a,1pe14.7,a,i3)') 'set_ABN_MD: A=B', ID%A_MD(d), ' for dimension ', d
-                 ID%Error = .true.
-              End If
-           End Do
-!
-           ID%N = Samples
-           If ( ID%N .le. 1_ikind ) Then
-              Write (*,'(a)') 'set_ABN_MD: Samples <= 1'
-              ID%Error = .true.
-           End If
-!
-           ID%ABN_Set = .true.
-!
-        End If
+        Write (*,'(a)') 'set_ABN_MD: Dimensions for A and B values do not match'
+        ID%Error = .true.
+        Return
 !
      Else
 !
-        Write (*,'(a)') 'set_ABN_MD: set_Method must be called before this routine'
-        ID%Error = .true.
+        ID%Dimen = Size ( A )
+        If ( Allocated ( ID%A_MD ) ) Deallocate ( ID%A_MD )
+        If ( Allocated ( ID%B_MD ) ) Deallocate ( ID%B_MD )
+        Allocate ( ID%A_MD(ID%Dimen) )
+        Allocate ( ID%B_MD(ID%Dimen) )
+        Do d = 1, ID%Dimen
+           If ( A(d) .lt. B(d) ) Then
+              ID%A_MD(d) = A(d)
+              ID%B_MD(d) = B(d)
+           Else If ( A(d) .gt. B(d) ) Then
+              ID%A_MD(d) = B(d)
+              ID%B_MD(d) = A(d)
+           Else
+              Write (*,'(a,1pe14.7,a,i3)') 'set_ABN_MD: A=B', ID%A_MD(d), ' for dimension ', d
+              ID%Error = .true.
+              Return
+           End If
+        End Do
+!
+        ID%N = Samples
+        If ( ID%N .le. 1_ikind ) Then
+           Write (*,'(a)') 'set_ABN_MD: Samples <= 1'
+           ID%Error = .true.
+           Return
+        End If
+!
+        ID%ABN_Set = .true.
 !
      End If
 !
   End Procedure set_ABN_MD
+!
+!****************************************************************************************************
+!
+  Module Procedure set_Method
+!
+     ID%Method_Set = .false.
+!
+     If ( ID%ABN_set ) Then
+!
+        If ( Method .ge. ID%Method_First  .and.  Method .le. ID%Method_Last ) Then
+           ID%Method = Method
+        Else
+           Write (*,'(3(a,i4))') 'Input Method (', Method, ') must be between ',ID%Method_First, ' and ', ID%Method_Last
+           ID%Error = .true.
+           Return
+        End If
+!
+        If ( ID%Method .eq. ID%Gauss ) Then
+           Call ID%gauleg()
+        End If
+!
+        If ( ID%Method .eq. ID%Monte_Carlo ) Then
+           If ( .not. ID%RND%set_Seed ( 1234567890_ikind ) ) Then
+              Write ( *, '(a)' ) 'set_Method: set_Seed failed'
+              ID%Error = .true.
+              Return
+           End If
+        End If
+!
+        ID%Method_Set = .true.
+!
+     Else
+!
+        Write ( *, '(a)' ) 'set_Method: set_ABN not used first'
+        ID%Error = .true.
+        Return
+!
+     End If
+!
+  End Procedure set_Method
 !
 !****************************************************************************************************
 !

@@ -47,6 +47,9 @@ Contains
 !****************************************************************************************************
 !
            ID%N = 2_ikind
+           If ( ID%Method .eq. ID%Gauss ) Then
+              Call ID%Gauleg()
+           End If
            r(1) = ID%Integrate ( Func )
            prev_diag = r(1)
 !
@@ -58,6 +61,9 @@ Contains
 !
               curr_diag = r(1)
               ID%N = 2_ikind ** i
+              If ( ID%Method .eq. ID%Gauss ) Then
+                 Call ID%Gauleg()
+              End If
               r(1) = ID%Integrate ( Func )
 !
 !****************************************************************************************************

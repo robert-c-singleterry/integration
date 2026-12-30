@@ -18,7 +18,7 @@ This project will
 
 - integrate a function of multiple dimensions using these methods:
 
-1. Monte Carlo (reproducible across runs)
+1. Monte Carlo (reproducible across runs - except for Do Concurrent with multiple cores - not sure why!?!)
 
 Abstrasct interfaces are used to define the functions and those interfaces are defined in this project.  The 1D interface uses a X value to get a f(x) value.  The multi-dimension (MD) interface uses an array of X values, where the array index represents the dimension of the independent variable, to get the f(x) value.
 
@@ -119,10 +119,10 @@ B  =  1.0_rkind
 N  =  100002_ikind
 F1 => Pi_Func
 !
-! Create the X and Y data tables necessary to integrate Pi_Func(x) => 4/(1+x^2) from A to B with a value of 4.0_srkind*atan(1.0_srkind)
+! Create the X(N) and Y(N) data tables necessary to integrate Pi_Func(x) => 4/(1+x^2) from A to B with a value of 4.0_srkind*atan(1.0_srkind)
 !
-Call ID%set_Method ( ID%get_Trapezoid() )
 Call ID%set_ABN ( A, B, N )
+Call ID%set_Method ( ID%get_Trapezoid() )
 ans = ID%Integrate ( X, Y )            ! ans = pi +/- tolerance
 ans = ID%Integrate ( F1 )              ! ans = pi +/- tolerance
 !
@@ -134,8 +134,8 @@ Allocate ( B_MD(D), source=[+1.0_rkind,+2.0_rkind] )
 Samples = 1000000_ikind
 FM => MD_Func
 !
-Call ID%set_Method ( ID%get_Monte_Carlo() )
 Call ID%set_ABN ( A_MD, B_MD, Samples )
+Call ID%set_Method ( ID%get_Monte_Carlo() )
 ans = ID%Integrate ( FM, D )
 ```
 
@@ -203,7 +203,6 @@ A MathCAD sheet was used to work out the Gauss and Piecewise Gauss method along 
 
 1. 2D and 3D Func and X/Y table data for each and other methods
 2. Interpolate the X/Y table data, up to 3D, for all methods (minus Romberg)
-3. make work for AVX
-4. make work for Do CONCURRENT
-5. make work for coarrays (OpenMP/OpenMPI)
-6. make seed for OpenMP/MPI available as input from the user
+3. Make gauleg a pure subroutine/function/module
+4. make work for coarrays (OpenMP/OpenMPI)
+5. make seed available as input from the user

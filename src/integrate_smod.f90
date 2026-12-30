@@ -206,20 +206,18 @@ Contains
     Integer(KIND=ikind)                         :: i, ierr
     Real(KIND=rkind), Allocatable, Dimension(:) :: D
     Real(KIND=rkind),              Dimension(1) :: wk
+    Character(LEN=1024)                         :: cierr, string
 !
     ans = 0.0_rkind
 !
     Allocate ( D(ID%N) )
     Call dpchez ( ID%N, ID%X, ID%Y, D, .false., wk, 1, ierr )
     If ( ierr .lt. 0 ) Then
-       Write (*,'(a,i5)') 'HT/DPCHEZ IERR: ', ierr
-       ID%Error = .true.
+       Write ( cierr, * ) ierr
+       string = 'HT/DPCHEZ IERR: ' // trim(cierr)
+       Error Stop string
     Else
-       ans = dpchqa ( ID%N, ID%X, ID%Y, D, ID%A, ID%B, ierr )
-       If ( ierr .lt. 0 ) Then
-          Write (*,'(a,i5)') 'HT/DPCHQA IERR: ', ierr
-          ID%Error = .true.
-       End If
+       ans = dpchqa ( ID%N, ID%X, ID%Y, D, ID%A, ID%B )
     End If
     Deallocate ( D )
 !
@@ -236,8 +234,7 @@ Contains
 !
     If ( mod(ID%N,2) .ne. 0 ) Then
 !
-       Write (*,'(a)') 'S1: N is not even'
-       ID%Error = .true.
+       Error Stop "S1: N is not even"
 !
     Else
 !
@@ -266,8 +263,7 @@ Contains
 !
     If ( mod(ID%N,3) .ne. 0 ) Then
 !
-       Write(*,'(a)') 'S2: N is not a multiple of 3'
-       ID%Error = .true.
+       Error Stop "S2: N is not a multiple of 3"
 !
     Else
 !
@@ -402,18 +398,19 @@ Contains
   Module Procedure GA
 !
      Integer(KIND=ikind) :: i
-     Real(KIND=srkind)   :: c, d, x, w, INT
+     Real(KIND=srkind)   :: INT, a, b, c, d
 !
-    Call ID%gauleg()
+     a = Real(ID%A,srkind)
+     b = Real(ID%B,srkind)
+     c = ( b + a ) / 2.0_srkind
+     d = ( b - a ) / 2.0_srkind
 !
-    INT = 0.0_rkind
-    c = ( Real(ID%B,srkind) + Real(ID%A,srkind) ) / 2.0_srkind
-    d = ( Real(ID%B,srkind) - Real(ID%A,srkind) ) / 2.0_srkind
-    Do i = 1, ID%N
-       INT = INT + ( ID%WG(i) * Func(Real(ID%XG(i),rkind)) )
-    End Do
+     INT = 0.0_srkind
+     Do i = 1, ID%N
+        INT = INT + ( ID%WG(i) * Func(Real(ID%XG(i),rkind)) )
+     End Do
 !
-    ans = Real(INT,rkind)
+     ans = Real(INT,rkind)
 !
   End Procedure GA
 !
@@ -421,36 +418,24 @@ Contains
 !
   Module Procedure MC_1D
 !
-     Use random_number_data_mod
+     Integer(KIND=ikind)         :: i, n
+     Real(KIND=rkind)            :: sum_f, volume, points, a, b
 !
-     Integer(KIND=ikind)         :: i, n, seed = 1234567890_ikind
-     Real(KIND=rkind)            :: sum_f, sum_f2, volume, f, points, a, b
-     Type ( Random_Number_Data ) :: RND
-!
-     sum_f  = 0.0_rkind
-     sum_f2 = 0.0_rkind
-     n      = ID%N
-     a      = ID%A
-     b      = ID%B
-!
-     If ( .not. RND%set_Seed ( seed ) ) Error Stop "MC_1D: set_Seed failed"
+     sum_f = 0.0_rkind
+     n     = ID%N
+     a     = ID%A
+     b     = ID%B
 !
      Do Concurrent ( i = 1:n ) Default ( none )   &
-          Local      ( sum_f, sum_f2, f, points ) &
-          Local_Init ( sum_f, sum_f2    )         &
           Shared ( a, b )                         &
-          Reduce ( +: sum_f, sum_f2 )
+          Reduce ( +: sum_f )
 !
-        points = a + RND%PRN ( i ) * ( b - a )
-        f = Func ( points )
-        sum_f  = sum_f  + ( f   )
-        sum_f2 = sum_f2 + ( f*f )
+        sum_f  = sum_f + Func ( a + ID%RND%PRN(i) * ( b - a ) )
 !
      End Do
 !
      volume     = b - a
      ans        = volume * ( sum_f / Real(n,rkind) )
-     ID%Std_Err = volume * sqrt ( max ( 0.0_rkind, ( sum_f2 / Real(n,rkind) - ( sum_f / Real(n,rkind) )**2 ) / Real(n-1_ikind,rkind) ) )
 !
   End Procedure MC_1D
 !
@@ -458,42 +443,33 @@ Contains
 !
   Module Procedure MC_MD
 !
-     Use random_number_data_mod
-!
-     Integer(KIND=ikind)                         :: i, j, d, n, seed = 1234567890_ikind
-     Real(KIND=rkind)                            :: sum_f, sum_f2, volume, f
+     Integer(KIND=ikind)                         :: i, j, d, n
+     Real(KIND=rkind)                            :: sum_f, volume
      Real(KIND=rkind), Allocatable, Dimension(:) :: points, a, b
-     Type ( Random_Number_Data )                 :: RND
 !
-     sum_f  = 0.0_rkind
-     sum_f2 = 0.0_rkind
-     n      = ID%N
-     d      = ID%Dimen
+     sum_f = 0.0_rkind
+     n     = ID%N
+     d     = ID%Dimen
      Allocate ( points (d), source=0.0_rkind )
      Allocate ( a      (d), source=ID%A      )
      Allocate ( b      (d), source=ID%B      )
 !
-     If ( .not. RND%set_Seed ( seed ) ) Error Stop "MC_MD: set_Seed failed"
+     Associate ( P => points )
+       Do Concurrent ( i = 1:n ) Default ( none ) &
+            Local ( j )                           &
+            Shared ( d, a, b, P )                 &
+            Reduce ( +: sum_f )
 !
-     Do Concurrent ( i = 1:n ) Default ( none ) &
-          Local      ( sum_f, sum_f2, j )       &
-          Local_Init ( sum_f, sum_f2    )       &
-          Shared ( d, a, b, points )      &
-          Reduce ( +: sum_f, sum_f2 )
+          Do j = 1, d
+             P(j) = a(j) + ID%RND%PRN(((i-1)*d)+j) * ( b(j) - a(j) )
+          End Do
+          sum_f  = sum_f + Func ( P, d )
 !
-        Do j = 1, d
-           points(j) = a(j) + RND%PRN ( ((i-1)*d)+j) * ( b(j) - a(j) )
-        End Do
-!
-        f = Func ( points, d )
-        sum_f  = sum_f  + ( f   )
-        sum_f2 = sum_f2 + ( f*f )
-!
-     End Do
+       End Do
+     End Associate
 !
      volume     = product ( b - a )
      ans        = volume * ( sum_f / Real(n,rkind) )
-     ID%Std_Err = volume * sqrt ( max ( 0.0_rkind, ( sum_f2 / Real(n,rkind) - ( sum_f / Real(n,rkind) )**2 ) / Real(n-1_ikind,rkind) ) )
 !
      Deallocate ( points, a, b )
 !

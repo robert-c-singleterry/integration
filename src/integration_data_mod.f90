@@ -1,6 +1,7 @@
 Module integration_data_mod
 !
   Use kind_parameters_mod
+  Use random_number_data_mod
 !
   Implicit None
 !
@@ -40,7 +41,9 @@ Module integration_data_mod
      Real(KIND=rkind),  Allocatable, Dimension(:)    :: X, Y, A_MD, B_MD
      Real(KIND=srkind), Allocatable, Dimension(:)    :: XG, WG
 !
-     Logical                                        :: Error, ABN_Set, Method_Set, Romberg_Converged
+     Logical                                         :: Error, ABN_Set, Method_Set, Romberg_Converged
+!
+     Type ( Random_Number_Data )                     :: RND
 !
   Contains
 !
@@ -289,76 +292,74 @@ Module integration_data_mod
 !
 !****************************************************************************************************
 !
-     Module Function RL ( ID ) Result ( ans )
+     Module Pure Function RL ( ID ) Result ( ans )
        Implicit None
-       Class ( Integration_Data ), Intent(inout) :: ID
-       Real(KIND=rkind)                          :: ans
+       Class ( Integration_Data ), Intent(in) :: ID
+       Real(KIND=rkind)                       :: ans
      End Function RL
 !
-     Module Function RR ( ID ) Result ( ans )
+     Module Pure Function RR ( ID ) Result ( ans )
        Implicit None
-       Class ( Integration_Data ), Intent(inout) :: ID
-       Real(KIND=rkind)                          :: ans
+       Class ( Integration_Data ), Intent(in) :: ID
+       Real(KIND=rkind)                       :: ans
      End Function RR
 !
-     Module Function TP ( ID ) Result ( ans )
+     Module Pure Function TP ( ID ) Result ( ans )
        Implicit None
-       Class ( Integration_Data ), Intent(inout) :: ID
-       Real(KIND=rkind)                          :: ans
+       Class ( Integration_Data ), Intent(in) :: ID
+       Real(KIND=rkind)                       :: ans
      End Function TP
 !
-     Module Function HT ( ID ) Result ( ans )
+     Module Pure Function HT ( ID ) Result ( ans )
        Implicit None
-       Class ( Integration_Data ), Intent(inout) :: ID
-       Real(KIND=rkind)                          :: ans
+       Class ( Integration_Data ), Intent(in) :: ID
+       Real(KIND=rkind)                       :: ans
      End Function HT
 !
-     Module Function S1 ( ID ) Result ( ans )
+     Module Pure Function S1 ( ID ) Result ( ans )
        Implicit None
-       Class ( Integration_Data ), Intent(inout) :: ID
-       Real(KIND=rkind)                          :: ans
+       Class ( Integration_Data ), Intent(in) :: ID
+       Real(KIND=rkind)                       :: ans
      End Function S1
 !
-     Module Function S2 ( ID ) Result ( ans )
+     Module Pure Function S2 ( ID ) Result ( ans )
        Implicit None
-       Class ( Integration_Data ), Intent(inout) :: ID
-       Real(KIND=rkind)                          :: ans
+       Class ( Integration_Data ), Intent(in) :: ID
+       Real(KIND=rkind)                       :: ans
      End Function S2
 !
-     Module Function PWG2 ( ID, Func ) Result ( ans )
+     Module Pure Function PWG2 ( ID, Func ) Result ( ans )
        Implicit None
-       Class ( Integration_Data ),      Intent(inout) :: ID
+       Class ( Integration_Data ),         Intent(in) :: ID
        Procedure ( Integration_Function_1D ), Pointer :: Func
        Real(KIND=rkind)                               :: ans
      End Function PWG2
 !
-     Module Function PWG10 ( ID, Func ) Result ( ans )
+     Module Pure Function PWG10 ( ID, Func ) Result ( ans )
        Implicit None
-       Class ( Integration_Data ),      Intent(inout) :: ID
+       Class ( Integration_Data ),         Intent(in) :: ID
        Procedure ( Integration_Function_1D ), Pointer :: Func
        Real(KIND=rkind)                               :: ans
      End Function PWG10
 !
-     Module Function GA ( ID, Func ) Result ( ans )
+     Module Pure Function GA ( ID, Func ) Result ( ans )
        Implicit None
-       Class ( Integration_Data ),      Intent(inout) :: ID
+       Class ( Integration_Data ),          Intent(in) :: ID
        Procedure ( Integration_Function_1D ), Pointer :: Func
        Real(KIND=rkind)                               :: ans
      End Function GA
 !
-     Module Function MC_1D ( ID, Func, debug_out ) Result ( ans )
+     Module Pure Function MC_1D ( ID, Func ) Result ( ans )
        Implicit None
-       Class ( Integration_Data ),      Intent(inout) :: ID
+       Class ( Integration_Data ),         Intent(in) :: ID
        Procedure ( Integration_Function_1D ), Pointer :: Func
-       Logical, Optional,               Intent(in)    :: debug_out
        Real(KIND=rkind)                               :: ans
      End Function MC_1D
 !
-     Module Function MC_MD ( ID, Func, debug_out ) Result ( ans )
+     Module Pure Function MC_MD ( ID, Func ) Result ( ans )
        Implicit None
-       Class ( Integration_Data ),      Intent(inout) :: ID
+       Class ( Integration_Data ),         Intent(in) :: ID
        Procedure ( Integration_Function_MD ), Pointer :: Func
-       Logical, Optional,               Intent(in)    :: debug_out
        Real(KIND=rkind)                               :: ans
      End Function MC_MD
 !
