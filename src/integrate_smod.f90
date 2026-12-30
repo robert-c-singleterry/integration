@@ -50,23 +50,21 @@ Contains
            Else
               Write (*,'(a,i2)') 'Func_Integrate_1D: Invalid Method = ', ID%Method
               ID%Error = .true.
-           End If
-!
-           If ( ID%Error ) Then
-              Write (*,'(a)') 'Func_Integrate_1D Failed'
-              ans = -HUGE(1.0_rkind)
+              Return
            End If
 !
         Else
 !
-           ans = -HUGE(1.0_rkind)
+           Write (*,'(a)') 'Func_Integrate_1D: Error flag set'
+           Return
 !
         End If
 !
      Else
 !
         Write (*,'(a)') 'Func_Integerate_1D: Either Method or ABN not set, please set them'
-        ans = -HUGE(1.0_rkind)
+        ID%Error = .true.
+        Return
 !
      End If
 !
@@ -85,23 +83,21 @@ Contains
            Else
               Write (*,'(a,i2)') 'Func_Integrate_MD: Invalid Method = ', ID%Method
               ID%Error = .true.
-           End If
-!
-           If ( ID%Error ) Then
-              Write (*,'(a)') 'Func_Integrate_MD Failed'
-              ans = -HUGE(1.0_rkind)
+              Return
            End If
 !
         Else
 !
-           ans = -HUGE(1.0_rkind)
+           Write (*,'(a)') 'Func_Integrate_MD: Error flag set'
+           Return
 !
         End If
 !
      Else
 !
         Write (*,'(a)') 'Func_Integate_MD: Either Method or ABN not set, please set them'
-        ans = -HUGE(1.0_rkind)
+        ID%Error = .true.
+        Return
 !
      End If
 !
@@ -138,30 +134,29 @@ Contains
               Else
                  Write(*,'(a,i2)') 'XY_Integrate: Invalid Method = ', ID%Method
                  ID%Error = .true.
-              End If
-!
-              If ( ID%Error ) Then
-                 Write (*,'(a)') 'XY_Integrate Failed'
-                 ans = -HUGE(1.0_rkind)
+                 Return
               End If
 !
            Else
 !
-              ans = -HUGE(1.0_rkind)
+           Write (*,'(a)') 'XY_Integrate: Error flag set'
+           Return
 !
            End If
 !
         Else
 !
            Write (*,'(a)') 'XY_Integrate: Size of X and Y do not match'
-           ans = -HUGE(1.0_rkind)
+           ID%Error = .true.
+           Return
 !
         End If
 !
      Else
 !
         Write (*,'(a)') 'XY_Integrate: Method not set, please set Method'
-        ans = -HUGE(1.0_rkind)
+        ID%Error = .true.
+        Return
 !
      End If
 !

@@ -14,7 +14,7 @@ This project will
  8. Piece-wise Gauss (can only be used with a function but needs X-values to define the subintervals) at 10 points/subinterval
  9. Gauss (can only be used with a function)
 10. Monte Carlo (can only be used with a function and is reproducible across runs)
-11. Richardson Extrapolation (Romberg Integration) of 1D methods 1 through 9
+11. Richardson Extrapolation (Romberg Integration) of 1D methods 1 through 9 (minus 6 as that need mod(N,3) instead of 2^N)
 
 - integrate a function of multiple dimensions using these methods:
 
@@ -29,7 +29,7 @@ Abstrasct interfaces are used to define the functions and those interfaces are d
 ## Objectes created
 - Integration_Data
 
-## Testing Objects Created
+## Abstract interfaces created
 - Integration_Function_1D
 - Integration_Function_MD
 
@@ -49,9 +49,10 @@ Abstrasct interfaces are used to define the functions and those interfaces are d
    * Func   - Procedure,ptr: a procedure pointer that is of type Integration_Function_1D for a 1D integration
    * tol    - rkind: the tolerance used to stop the Richardson Extrapolation (Romberg Integration)
    * Result - rkind: the integral value
-- Convert_Method_2_Name ( Method )
-   * Method - ikind: the method number (one of the get_[methods])
-   * Result - char: The user readable name, character string, of the method number
+
+## Public pure functions
+- get_Error()
+   * Result - logical: get the error flag for set_ABN and set_Method
 - get_Rectangular_Left()
    * Result - ikind: the integration method number for Rectangular Left
 - get_Rectangular_Right()
@@ -78,6 +79,9 @@ Abstrasct interfaces are used to define the functions and those interfaces are d
    * Result - rkind: gets the actual tolerance of the Romberg integration
 - get_Romberg_N()
    * Result - ikind: get the number of intervals used to get the converged answer
+- Convert_Method_2_Name ( Method )
+   * Method - ikind: the method number (one of the get_[methods])
+   * Result - char: The user readable name, character string, of the method number
 
 ## Public subroutines
 - set_ABN ( A, B, N )
@@ -123,8 +127,8 @@ F1 => Pi_Func
 !
 Call ID%set_ABN ( A, B, N )
 Call ID%set_Method ( ID%get_Trapezoid() )
-ans = ID%Integrate ( X, Y )            ! ans = pi +/- tolerance
-ans = ID%Integrate ( F1 )              ! ans = pi +/- tolerance
+ans = ID%Integrate ( X, Y )
+ans = ID%Integrate ( F1 )
 !
 ! The answer to this function is 8/3.
 !
@@ -133,7 +137,6 @@ Allocate ( A_MD(D), source=[-1.0_rkind,-2.0_rkind] )
 Allocate ( B_MD(D), source=[+1.0_rkind,+2.0_rkind] )
 Samples = 1000000_ikind
 FM => MD_Func
-!
 Call ID%set_ABN ( A_MD, B_MD, Samples )
 Call ID%set_Method ( ID%get_Monte_Carlo() )
 ans = ID%Integrate ( FM, D )
@@ -203,6 +206,8 @@ A MathCAD sheet was used to work out the Gauss and Piecewise Gauss method along 
 
 1. 2D and 3D Func and X/Y table data for each and other methods
 2. Interpolate the X/Y table data, up to 3D, for all methods (minus Romberg)
-3. Make gauleg a pure subroutine/function/module
+3. Make gauleg a pure subroutine/function/module so it can be moved into the Gauss integration function (which is pure)
 4. make work for coarrays (OpenMP/OpenMPI)
 5. make seed available as input from the user
+6. Find out why Do Concuurent is not reproducible
+7. Integrate a cubic spline

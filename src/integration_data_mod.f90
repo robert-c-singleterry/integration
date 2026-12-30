@@ -54,9 +54,6 @@ Module integration_data_mod
      Generic,   Public  :: set_ABN    => set_ABN_1D, set_ABN_MD
      Procedure, Public  :: set_Method
 !
-     Procedure, Public  :: get_First_Method,          get_Last_Method
-     Procedure, Public  :: get_First_Table_Method,    get_Last_Table_Method
-     Procedure, Public  :: get_First_Function_Method, get_Last_Function_Method
      Procedure, Public  :: get_Error
 !
      Procedure, Public  :: get_Rectangular_Left
@@ -77,6 +74,9 @@ Module integration_data_mod
      Procedure, Public  :: Convert_Method_2_Name
 !
      Procedure, Private :: gauleg, RL, RR, TP, HT, S1, S2, PWG2, PWG10, GA, MC_1D, MC_MD
+     Procedure, Private :: get_First_Method,          get_Last_Method
+     Procedure, Private :: get_First_Table_Method,    get_Last_Table_Method
+     Procedure, Private :: get_First_Function_Method, get_Last_Function_Method
 !
   End Type Integration_Data
 !
