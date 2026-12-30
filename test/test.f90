@@ -116,6 +116,7 @@ Program test
 !
   Write ( ou, '(/,a)' ) '**************************************************************'
   Write ( ou, '(a)' ) 'Checking Errors:'
+  Write ( ou, '(a,/)' ) '**************************************************************'
 !
 !****************************************************************************************************
 ! Check X and Y are not the same size error
@@ -127,6 +128,7 @@ Program test
   Write ( ou, '(a)', advance='no' ) 'Testing for X and Ym1 are not the same size Error: '
   Flush(ou)
   Call IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, X=X, Y=Ym1 )
+  Write ( ou, * )
 !
 !****************************************************************************************************
 ! Check N = 1
@@ -138,6 +140,7 @@ Program test
   Write ( ou, '(a)', advance='no' ) 'Testing for N=1 Error: '
   Flush(ou)
   Call IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, N=N, A=A, B=B )
+  Write ( ou, * )
 !
 !****************************************************************************************************
 ! Check A=B
@@ -149,6 +152,7 @@ Program test
   Write ( ou, '(a)', advance='no' ) 'Testing for A=B Error: '
   Flush(ou)
   Call IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, N=N, A=A, B=eB )
+  Write ( ou, * )
 !
 !****************************************************************************************************
 ! Check Method incorrect
@@ -160,6 +164,7 @@ Program test
   Write ( ou, '(a)', advance='no' ) 'Tested for incorrect method '
   Flush(ou)
   Call IF_Test ( mymode, LU, tol, mean, etol, bmean, btol, bmeth, N=N, A=A, B=B )
+  Write ( ou, * )
 !
 !****************************************************************************************************
 ! Write to user
@@ -595,6 +600,11 @@ Contains
     If ( Present(X)  .and. Present(Y) ) Then
        Allocate ( X_IN(Size(X)), source=X )
        Allocate ( Y_IN(Size(Y)), source=Y )
+       N_IN = Size(X)
+       A_IN = Minval(X)
+       B_IN = Maxval(Y)
+       Call ID%set_ABN ( A_IN, B_IN, N_IN )
+       Call ID%set_Method ( mymode )
        F = .false.
     Else If ( Present(N) ) Then
        If ( Present(D) ) Then
@@ -603,7 +613,9 @@ Contains
           Allocate ( A_MD_IN(Size(A_MD)), source=A_MD )
           Allocate ( B_MD_IN(Size(B_MD)), source=B_MD )
           Call ID%set_ABN ( A_MD_IN, B_MD_IN, N_IN )
+          If ( ID%get_Error() ) Return
           Call ID%set_Method ( mymode )
+          If ( ID%get_Error() ) Return
           If ( D_IN .gt. 1_ikind ) Then
              MD = .true.
           Else
@@ -615,7 +627,9 @@ Contains
           A_IN = A
           B_IN = B
           Call ID%set_ABN ( A_IN, B_IN, N_IN )
+          If ( ID%get_Error() ) Return
           Call ID%set_Method ( mymode )
+          If ( ID%get_Error() ) Return
           MD = .false.
           If ( Present(R) ) Then
              Romberg = .true.

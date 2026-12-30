@@ -57,6 +57,7 @@ Module integration_data_mod
      Procedure, Public  :: get_First_Method,          get_Last_Method
      Procedure, Public  :: get_First_Table_Method,    get_Last_Table_Method
      Procedure, Public  :: get_First_Function_Method, get_Last_Function_Method
+     Procedure, Public  :: get_Error
 !
      Procedure, Public  :: get_Rectangular_Left
      Procedure, Public  :: get_Rectangular_Right
@@ -158,41 +159,47 @@ Module integration_data_mod
 !
 !****************************************************************************************************
 !
-     Module Function get_First_Method ( ID ) Result ( method )
+     Module Pure Function get_First_Method ( ID ) Result ( method )
        Implicit None
        Class ( Integration_Data ), Intent(in) :: ID
        Integer(KIND=ikind)                    :: method
      End Function get_First_Method
 !
-     Module Function get_Last_Method ( ID ) Result ( method )
+     Module Pure Function get_Last_Method ( ID ) Result ( method )
        Implicit None
        Class ( Integration_Data ), Intent(in) :: ID
        Integer(KIND=ikind)                    :: method
      End Function get_Last_Method
 !
-     Module Function get_First_Table_Method ( ID ) Result ( method )
+     Module Pure Function get_First_Table_Method ( ID ) Result ( method )
        Implicit None
        Class ( Integration_Data ), Intent(in) :: ID
        Integer(KIND=ikind)                    :: method
      End Function get_First_Table_Method
 !
-     Module Function get_Last_Table_Method ( ID ) Result ( method )
+     Module Pure Function get_Last_Table_Method ( ID ) Result ( method )
        Implicit None
        Class ( Integration_Data ), Intent(in) :: ID
        Integer(KIND=ikind)                    :: method
      End Function get_Last_Table_Method
 !
-     Module Function get_First_Function_Method ( ID ) Result ( method )
+     Module Pure Function get_First_Function_Method ( ID ) Result ( method )
        Implicit None
        Class ( Integration_Data ), Intent(in) :: ID
        Integer(KIND=ikind)                    :: method
      End Function get_First_Function_Method
 !
-     Module Function get_Last_Function_Method ( ID ) Result ( method )
+     Module Pure Function get_Last_Function_Method ( ID ) Result ( method )
        Implicit None
        Class ( Integration_Data ), Intent(in) :: ID
        Integer(KIND=ikind)                    :: method
      End Function get_Last_Function_Method
+!
+     Module Pure Function get_Error ( ID ) Result ( error )
+       Implicit None
+       Class ( Integration_Data ), Intent(in) :: ID
+       Logical                                :: error
+     End Function get_Error
 !
 !****************************************************************************************************
 !

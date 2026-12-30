@@ -2,6 +2,14 @@
 #
 set comp = "${1}"
 set opt  = "${2}"
+if ( $comp == "" ) then
+    echo "compiler is blank"
+    exit
+endif
+if ( $opt  == "" ) then
+    echo "optimize is blank"
+    exit
+endif
 #
 echo "Running test"
 rm out.log    >& /dev/null
