@@ -602,7 +602,7 @@ Contains
        Allocate ( Y_IN(Size(Y)), source=Y )
        N_IN = Size(X)
        A_IN = Minval(X)
-       B_IN = Maxval(Y)
+       B_IN = Maxval(X)
        Call ID%set_ABN ( A_IN, B_IN, N_IN )
        Call ID%set_Method ( mymode )
        F = .false.
@@ -647,26 +647,27 @@ Contains
           If ( MD ) Then
              If ( D_IN .eq. 2_ikind ) Then
                 apx = ID%Integrate ( F2, D_IN )
-                If ( apx .eq. -HUGE(1.0_rkind) ) Exit
+                If ( ID%get_Error() ) Return
              Else If ( D_IN .eq. 6_ikind ) Then
                 apx = ID%Integrate ( F6, D_IN )
-                If ( apx .eq. -HUGE(1.0_rkind) ) Exit
+                If ( ID%get_Error() ) Return
              End If
           Else
              If ( Romberg ) Then
                 apx = ID%Integrate ( F1, tol )
+                If ( ID%get_Error() ) Return
                 If ( .not. ID%get_Romberg_Converged() ) Then
                    Write (*,'(3a,i7)') 'Richardson Extrapolation for ', trim(ID%Convert_Method_2_Name(mymode)), ' FAILED for iteration ', iter
-                   Exit
+                   Return
                 End If
              Else
                 apx = ID%Integrate ( F1 )
-                If ( apx .eq. -HUGE(1.0_rkind) ) Exit
+                If ( ID%get_Error() ) Return
              End If
           End If
        Else
           apx = ID%Integrate ( X_IN, Y_IN )
-          If ( apx .eq. -HUGE(1.0_rkind) ) Exit
+          If ( ID%get_Error() ) Return
        End If
     End Do
     Call TD%Time ( )

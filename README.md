@@ -20,9 +20,7 @@ This project will
 
 1. Monte Carlo (reproducible across runs - except for Do Concurrent with multiple cores - not sure why!?!)
 
-Abstrasct interfaces are used to define the functions and those interfaces are defined in this project.  The 1D interface uses a X value to get a f(x) value.  The multi-dimension (MD) interface uses an array of X values, where the array index represents the dimension of the independent variable, to get the f(x) value.
-
-
+Abstrasct interfaces are used to define the functions created by the user and those interfaces are defined in this project.  The 1D interface uses a x value to get a f(x) value.  The multi-dimension (MD) interface uses an array x values, of dimension d, where the array index represents the dimension of the independent variable, to get the f(x(1:d)) value.
 
 # Objects Created
 
@@ -54,25 +52,25 @@ Abstrasct interfaces are used to define the functions and those interfaces are d
 - get_Error()
    * Result - logical: get the error flag for set_ABN and set_Method
 - get_Rectangular_Left()
-   * Result - ikind: the integration method number for Rectangular Left
+   * Result - ikind: the integration method for Rectangular Left
 - get_Rectangular_Right()
-   * Result - ikind: the integration method number for Rectangular Right
+   * Result - ikind: the integration method for Rectangular Right
 - get_Trapezoid()
-   * Result - ikind: the integration method number for Trapezoid
+   * Result - ikind: the integration method for Trapezoid
 - get_Cubic_Hermit()
-   * Result - ikind: the integration method number for Cubic Hermit
+   * Result - ikind: the integration method for Cubic Hermit
 - get_Simpsons_One_Third()
-   * Result - ikind: the integration method number for 1/3 Simpons rule
+   * Result - ikind: the integration method for 1/3 Simpons rule
 - get_Simpsons_Three_Eighths()
-   * Result - ikind: the integration method number for 3/8 Simpons rule
+   * Result - ikind: the integration method for 3/8 Simpons rule
 - get_Piecewise_Gauss_2()
-   * Result - ikind: the integration method number for Piecewise Guass with 2-points per subinterval
+   * Result - ikind: the integration method for Piecewise Guass with 2-points per subinterval
 - get_Piecewise_Gauss_10()
-   * Result - ikind: the integration method number for Piecewise Guass with 10-points per subinterval
+   * Result - ikind: the integration method for Piecewise Guass with 10-points per subinterval
 - get_Gauss()
-   * Result - ikind: the integration method number for Guass
+   * Result - ikind: the integration method for Guass
 - get_Monte_Carlo()
-   * Result - ikind: the integration method number for Monte Carlo
+   * Result - ikind: the integration method for Monte Carlo
 - get_Romberg_Converged()
    * Result - logical: a flag to determine if the Romberg Integration converged to the tolerance passed
 - get_Romberg_Tolerance()
@@ -80,8 +78,20 @@ Abstrasct interfaces are used to define the functions and those interfaces are d
 - get_Romberg_N()
    * Result - ikind: get the number of intervals used to get the converged answer
 - Convert_Method_2_Name ( Method )
-   * Method - ikind: the method number (one of the get_[methods])
-   * Result - char: The user readable name, character string, of the method number
+   * Method - ikind: the method (one of the get_[methods])
+   * Result - char: The user readable name, character string, of the method
+- get_First_Method()
+   * Result - ikind: The identifier of the first method in the list from the other get_[methods]
+- get_Last_Method()
+   * Result - ikind: The identifier of the last method in the list from the other get_[methods]
+- get_First_Table_Method()
+   * Result - ikind: The identifier of the first method in the list from the other get_[methods] that can use a table
+- get_Last_Table_Method()
+   * Result - ikind: The identifier of the last method in the list from the other get_[methods] that can use a table
+- get_First_Function_Method()
+   * Result - ikind: The identifier of the first method in the list from the other get_[methods] that can use a function
+- get_Last_Function_Method()
+   * Result - ikind: The identifier of the last method in the list from the other get_[methods] that can use a function
 
 ## Public subroutines
 - set_ABN ( A, B, N )
@@ -106,9 +116,6 @@ Use kind_parameters_mod
 Use integration_data_mod
 Use integration_function_mod
 !
-Real(KIND=srkind)                              :: PI     = 4.0_srkind * atan ( 1.0_srkind )
-Real(KIND=srkind)                              :: MD_ans = 8.0_srkind / 3.0_srkind
-!
 Integer(KIND=ikind)                            :: N, D, Samples
 Real(KIND=rkind)                               :: A, B, ans
 Real(KIND=rkind), Allocate, Dimension(:)       :: X, Y, A_MD, B_MD
@@ -121,14 +128,19 @@ Procedure ( Integration_Function_MD ), Pointer :: FM => null()
 A  =  0.0_rkind
 B  =  1.0_rkind
 N  =  100002_ikind
-F1 => Pi_Func
 !
-! Create the X(N) and Y(N) data tables necessary to integrate Pi_Func(x) => 4/(1+x^2) from A to B with a value of 4.0_srkind*atan(1.0_srkind)
+! Integrate Pi_Func(x) => 4/(1+x^2) from A to B with a value of 4.0_srkind*atan(1.0_srkind)
+!
+F1 => Pi_Func
+Call ID%set_ABN ( A, B, N )
+Call ID%set_Method ( ID%get_Trapezoid() )
+ans = ID%Integrate ( F1 )
+!
+! Create the X(N) and Y(N) data tables from F1 necessary to integrate Pi_Func(x) => 4/(1+x^2) from A to B with a value of 4.0_srkind*atan(1.0_srkind)
 !
 Call ID%set_ABN ( A, B, N )
 Call ID%set_Method ( ID%get_Trapezoid() )
 ans = ID%Integrate ( X, Y )
-ans = ID%Integrate ( F1 )
 !
 ! The answer to this function is 8/3.
 !
@@ -136,9 +148,9 @@ D = 2
 Allocate ( A_MD(D), source=[-1.0_rkind,-2.0_rkind] )
 Allocate ( B_MD(D), source=[+1.0_rkind,+2.0_rkind] )
 Samples = 1000000_ikind
-FM => MD_Func
 Call ID%set_ABN ( A_MD, B_MD, Samples )
 Call ID%set_Method ( ID%get_Monte_Carlo() )
+FM => MD_Func
 ans = ID%Integrate ( FM, D )
 ```
 
@@ -210,4 +222,4 @@ A MathCAD sheet was used to work out the Gauss and Piecewise Gauss method along 
 4. make work for coarrays (OpenMP/OpenMPI)
 5. make seed available as input from the user
 6. Find out why Do Concuurent is not reproducible
-7. Integrate a cubic spline
+7. Integrate a cubic spline with function and tables

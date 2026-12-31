@@ -1,31 +1,31 @@
-Rectangular (left bin boundary)                              Function with N=000000000100002 tol= 3.183E-06  Mean Time =  4.6682900E-04 secs  tolerance =  3.1830723E-06
-Rectangular (left bin boundary)                              XY_Data  with N=000000000100002 tol= 3.183E-06  Mean Time =  6.7813000E-05 secs  tolerance =  3.1830723E-06
-Rectangular (right bin boundary)                             Function with N=000000000100002 tol= 3.183E-06  Mean Time =  4.5411400E-04 secs  tolerance =  3.1830617E-06
-Rectangular (right bin boundary)                             XY_Data  with N=000000000100002 tol= 3.183E-06  Mean Time =  6.7338000E-05 secs  tolerance =  3.1830617E-06
-Trapezoid                                                    Function with N=000000000100002 tol= 5.294E-12  Mean Time =  5.2104600E-04 secs  tolerance =  5.2941393E-12
-Trapezoid                                                    XY_Data  with N=000000000100002 tol= 5.294E-12  Mean Time =  1.2894600E-04 secs  tolerance =  5.2941393E-12
-Cubic Hermit                                                 Function with N=000000000100002 tol= 2.544E-15  Mean Time =  1.0993050E-03 secs  tolerance =  2.5444437E-15
-Cubic Hermit                                                 XY_Data  with N=000000000100002 tol= 2.544E-15  Mean Time =  5.7633500E-04 secs  tolerance =  2.5444437E-15
-Simpsons 1/3 Rule                                            Function with N=000000000100002 tol= 2.122E-06  Mean Time =  4.5202200E-04 secs  tolerance =  2.1220553E-06
-Simpsons 1/3 Rule                                            XY_Data  with N=000000000100002 tol= 2.122E-06  Mean Time =  6.8876000E-05 secs  tolerance =  2.1220553E-06
-Simpsons 3/8 Rule                                            Function with N=000000000100002 tol= 7.958E-07  Mean Time =  4.5187600E-04 secs  tolerance =  7.9577472E-07
-Simpsons 3/8 Rule                                            XY_Data  with N=000000000100002 tol= 7.958E-07  Mean Time =  6.9989000E-05 secs  tolerance =  7.9577472E-07
-2-Point/subinterval Gauss                                    Function with N=000000000000005 tol= 8.975E-09  Mean Time =  1.0020000E-06 secs  tolerance =  8.9749510E-09
-10-Point/subinterval Gauss                                   Function with N=000000000000005 tol= 0.000E+00  Mean Time =  3.0080000E-06 secs  tolerance =  0.0000000E+00
-Gauss                                                        Function with N=000000000000010 tol= 7.153E-14  Mean Time =  2.1149000E-05 secs  tolerance =  7.1527141E-14
-2-Point/subinterval Gauss                                    Function with N=000000000000031 tol= 1.582E-13  Mean Time =  5.7580000E-06 secs  tolerance =  1.5817959E-13
-10-Point/subinterval Gauss                                   Function with N=000000000000031 tol= 0.000E+00  Mean Time =  1.8783000E-05 secs  tolerance =  0.0000000E+00
-Gauss                                                        Function with N=000000000000031 tol= 1.117E-14  Mean Time =  1.8102800E-04 secs  tolerance =  1.1167281E-14
-Romberg Rectangular (left bin boundary)                      Function with N=000000000065536 tol= 2.959E-06  Mean Time =  2.8138100E-04 secs  tolerance =  9.2948869E-06
-Romberg Rectangular (right bin boundary)                     Function with N=000000000065536 tol= 2.959E-06  Mean Time =  2.7922800E-04 secs  tolerance =  9.2948870E-06
-Romberg Trapezoid                                            Function with N=000000000016384 tol= 9.047E-15  Mean Time =  9.5799000E-05 secs  tolerance =  3.4372505E-13
-Romberg Cubic Hermit                                         Function with N=000000000002048 tol= 5.654E-16  Mean Time =  2.9963000E-05 secs  tolerance =  3.1086245E-15
-Romberg Simpsons 1/3 Rule                                    Function with N=000000000065536 tol= 1.972E-06  Mean Time =  2.7925000E-04 secs  tolerance =  6.1965913E-06
-Romberg 2-Point/subinterval Gauss                            Function with N=000000000000256 tol= 0.000E+00  Mean Time =  8.2169000E-05 secs  tolerance =  4.4408921E-16
-Romberg 10-Point/subinterval Gauss                           Function with N=000000000000004 tol= 0.000E+00  Mean Time =  3.5610000E-06 secs  tolerance =  0.0000000E+00
-Romberg Gauss                                                Function with N=000000000000256 tol= 1.725E-14  Mean Time =  1.4861367E-02 secs  tolerance =  2.6645353E-14
-Monte Carlo                                                  Function with N=000000003000000 tol= 9.686E-05  Mean Time =  5.4397450E-03 secs  tolerance =  9.6856545E-05
-Monte Carlo                                                  Function with N=000000001000000 tol= 8.412E-05  Mean Time =  2.6029848E-02 secs  tolerance =  8.4115077E-05
-Monte Carlo                                                  Function with N=000000004000000 tol= 1.079E-05  Mean Time =  2.9697031E-01 secs  tolerance =  1.0788525E-05
+Rectangular (left bin boundary)                              Function with N=000000000100002 tol= 3.183E-06  Mean Time =  2.2297000E-04 secs  tolerance =  3.1830723E-06
+Rectangular (left bin boundary)                              XY_Data  with N=000000000100002 tol= 3.183E-06  Mean Time =  6.2201000E-05 secs  tolerance =  3.1830723E-06
+Rectangular (right bin boundary)                             Function with N=000000000100002 tol= 3.183E-06  Mean Time =  2.1639600E-04 secs  tolerance =  3.1830617E-06
+Rectangular (right bin boundary)                             XY_Data  with N=000000000100002 tol= 3.183E-06  Mean Time =  6.2903000E-05 secs  tolerance =  3.1830617E-06
+Trapezoid                                                    Function with N=000000000100002 tol= 5.294E-12  Mean Time =  2.9261600E-04 secs  tolerance =  5.2941393E-12
+Trapezoid                                                    XY_Data  with N=000000000100002 tol= 5.294E-12  Mean Time =  1.1557400E-04 secs  tolerance =  5.2941393E-12
+Cubic Hermit                                                 Function with N=000000000100002 tol= 2.686E-15  Mean Time =  8.3515500E-04 secs  tolerance =  2.6858017E-15
+Cubic Hermit                                                 XY_Data  with N=000000000100002 tol= 2.686E-15  Mean Time =  6.7995900E-04 secs  tolerance =  2.6858017E-15
+Simpsons 1/3 Rule                                            Function with N=000000000100002 tol= 2.122E-06  Mean Time =  2.1623900E-04 secs  tolerance =  2.1220553E-06
+Simpsons 1/3 Rule                                            XY_Data  with N=000000000100002 tol= 2.122E-06  Mean Time =  6.0658000E-05 secs  tolerance =  2.1220553E-06
+Simpsons 3/8 Rule                                            Function with N=000000000100002 tol= 7.958E-07  Mean Time =  2.1824400E-04 secs  tolerance =  7.9577472E-07
+Simpsons 3/8 Rule                                            XY_Data  with N=000000000100002 tol= 7.958E-07  Mean Time =  5.9616000E-05 secs  tolerance =  7.9577472E-07
+2-Point/subinterval Gauss                                    Function with N=000000000000005 tol= 8.975E-09  Mean Time =  1.0120000E-06 secs  tolerance =  8.9749510E-09
+10-Point/subinterval Gauss                                   Function with N=000000000000005 tol= 0.000E+00  Mean Time =  3.0150000E-06 secs  tolerance =  0.0000000E+00
+Gauss                                                        Function with N=000000000000010 tol= 7.153E-14  Mean Time =  3.4500000E-07 secs  tolerance =  7.1527141E-14
+2-Point/subinterval Gauss                                    Function with N=000000000000031 tol= 1.582E-13  Mean Time =  5.9060000E-06 secs  tolerance =  1.5817959E-13
+10-Point/subinterval Gauss                                   Function with N=000000000000031 tol= 0.000E+00  Mean Time =  1.9152000E-05 secs  tolerance =  0.0000000E+00
+Gauss                                                        Function with N=000000000000031 tol= 1.117E-14  Mean Time =  8.9100000E-07 secs  tolerance =  1.1167281E-14
+Romberg Rectangular (left bin boundary)                      Function with N=000000000065536 tol= 2.959E-06  Mean Time =  2.8991100E-04 secs  tolerance =  9.2948869E-06
+Romberg Rectangular (right bin boundary)                     Function with N=000000000065536 tol= 2.959E-06  Mean Time =  2.8879800E-04 secs  tolerance =  9.2948870E-06
+Romberg Trapezoid                                            Function with N=000000000016384 tol= 9.047E-15  Mean Time =  9.4829000E-05 secs  tolerance =  3.4372505E-13
+Romberg Cubic Hermit                                         Function with N=000000000002048 tol= 4.241E-16  Mean Time =  3.3979000E-05 secs  tolerance =  3.5527137E-15
+Romberg Simpsons 1/3 Rule                                    Function with N=000000000065536 tol= 1.972E-06  Mean Time =  2.8538500E-04 secs  tolerance =  6.1965913E-06
+Romberg 2-Point/subinterval Gauss                            Function with N=000000000000256 tol= 0.000E+00  Mean Time =  8.1280000E-05 secs  tolerance =  4.4408921E-16
+Romberg 10-Point/subinterval Gauss                           Function with N=000000000000004 tol= 0.000E+00  Mean Time =  3.6780000E-06 secs  tolerance =  0.0000000E+00
+Romberg Gauss                                                Function with N=000000000000256 tol= 1.725E-14  Mean Time =  1.5000510E-02 secs  tolerance =  2.6645353E-14
+Monte Carlo                                                  Function with N=000000004000000 tol= 7.229E-05  Mean Time =  2.3662778E-01 secs  tolerance =  7.2292152E-05
+Monte Carlo                                                  Function with N=000000004000000 tol= 2.211E-04  Mean Time =  7.7246525E+00 secs  tolerance =  2.2111794E-04
+Monte Carlo                                                  Function with N=000000004000000 tol= 3.778E-06  Mean Time =  2.5317087E+01 secs  tolerance =  3.7779792E-06
 ******************** SPEED WINNER
-2-Point/subinterval Gauss        Function with N=000000000000005 tol= 8.975E-09  Mean Time =  1.0020000E-06 secs  tolerance =  8.9749510E-09
+Gauss                            Function with N=000000000000010 tol= 7.153E-14  Mean Time =  3.4500000E-07 secs  tolerance =  7.1527141E-14

@@ -27,7 +27,9 @@ Contains
 !****************************************************************************************************
 !
            If ( ID%Method .eq. ID%Simpson2 ) Then
-              Error Stop "Romberg: Simpson's 3/8 rule is not implemented - Romberg algorithm needs to be mod(N,2)=0; 3/8 rule needs to be mod(N,3)=0"
+              Write ( *, '(a)' ) 'Romberg: Simpsons 3/8 rule is not implemented - Romberg algorithm needs to be mod(N,2)=0; 3/8 rule needs to be mod(N,3)=0'
+              ID%Error = .true.
+              Return
            End If
 !
 !****************************************************************************************************
@@ -106,7 +108,9 @@ Contains
 !****************************************************************************************************
 !
         Else
-           Error Stop "Romberg: Method not set to a quadrature method"
+           Write ( *, '(a)' ) 'Romberg: Method not set to a quadrature method'
+           ID%Error = .true.
+           Return
         End If
 !
 !****************************************************************************************************
@@ -114,7 +118,9 @@ Contains
 !****************************************************************************************************
 !
      Else
-        Error Stop "Romberg: Method, A, and B (N is controlled internally) are not set"
+        Write ( *, '(a)' ) 'Romberg: Method, A, and B (N is controlled internally) are not set'
+        ID%Error = .true.
+        Return
      End If
 !
 !****************************************************************************************************
